@@ -572,7 +572,12 @@ function playerHTML(i,mine){
     <div class="prog"><i style="width:${Math.min(100,p.pts/15*100)}%"></i></div>
     <div class="inv">${inv}</div><div class="lbl">Üstte kart indirimin, altta taşların (${totalTok(p)}/10)</div>${res}</div>`;
 }
+let _outJ=0;function outsider(){if(!(mode==='online'&&S&&myId&&S.P&&!S.P.some(p=>p.uid===myId)))return false;
+  if(!S.P[1].uid&&S.status==='wait'){if(!_outJ){_outJ=1;setTimeout(()=>{joinRoom(S.code).finally(()=>{_outJ=0})},0)}return true}
+  if(!document.getElementById('outsd'))openOv('<div id="outsd" style="text-align:center"><h2>Bu oyunda değilsin 🙈</h2><p>Bu masada iki oyuncu zaten oturuyor ('+S.P.map(p=>p.name).join(' & ')+'). Kendi hesabınla yeni bir ortak oyun başlatabilirsin.</p><button class="btn" data-a="newSharedGo">🔄 Yeni oyun başlat</button></div>');
+  return true}
 function render(){
+  if(outsider())return;
   if(!S)return;
   let me=mySeat();if(me<0)me=0;const op=1-me;
   $('opp').innerHTML=playerHTML(op,false);
@@ -693,7 +698,7 @@ window.copyCode=c=>{try{navigator.clipboard.writeText(c).then(()=>msg('Kod kopya
 window.joinRoom=async(fixed)=>{started=true;
   const name=((($('nm')||{}).value||myName||'')).trim().slice(0,16)||'Oyuncu 2';
   const code=(typeof fixed==='string'&&fixed?fixed:(($('cd')||{}).value||'')).trim().toUpperCase();
-  if(code.length!==4)return msg('4 haneli oda kodunu gir.');
+  if(!fixed&&code.length!==4)return msg('4 haneli oda kodunu gir.');
   if(!await ready())return;
   const r=db.doc('games/'+code);let d;
   try{d=dataOf(await r.get())}catch(e){d=null}
