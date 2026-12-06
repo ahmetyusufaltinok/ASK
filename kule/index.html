@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>Kule 12</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<style>
+/* VOICE: warm game night for two, playful but tidy
+   IDEA: a card table where four towers climb from 1 to 12
+   PICTURE: the four towers and your hand, big and tactile
+   COLOUR and TYPE: deep plum felt, gold accent, four number colours; Fredoka + Inter
+   LAYOUT: opponent, towers, you; desktop puts players at the sides */
+:root{color-scheme:dark;--gold:#ffd25e;--ink:#f6eefa;--panel:rgba(18,10,26,.78);--felt:#2a1240;
+ --c1:#2bb3a3;--c2:#f2a93b;--c3:#ef5d6f;--c4:#8b6cf0}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
+body{font:500 14px/1.4 Inter,system-ui,sans-serif;color:var(--ink);min-height:100vh;padding:10px 8px 28px;user-select:none;overflow-x:clip;
+ background:radial-gradient(ellipse at 50% -10%,rgba(160,90,220,.28),transparent 55%),radial-gradient(ellipse at 50% 110%,rgba(255,210,94,.10),transparent 60%),#140b1d;background-attachment:fixed}
+.wrap{max-width:620px;margin:0 auto;position:relative}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="av-f" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#f6d3e3"/><path d="M14 34 Q12 12 32 11 Q52 12 50 34 L52 52 Q32 58 12 52Z" fill="#4a2a1a"/><path d="M18 64 Q18 48 32 46 Q46 48 46 64Z" fill="#d6457a"/><path d="M27 46 h10 v4 q-5 4 -10 0z" fill="#efb995"/><ellipse cx="32" cy="31" rx="12.5" ry="14" fill="#f5cba8"/><path d="M19 28 Q20 15 32 15 Q45 15 45 28 Q40 22 34 21 Q28 25 19 28Z" fill="#5a3320"/><circle cx="27" cy="32" r="1.8" fill="#2a1a12"/><circle cx="37" cy="32" r="1.8" fill="#2a1a12"/><circle cx="24" cy="37" r="2.4" fill="#f08aa6" opacity=".55"/><circle cx="40" cy="37" r="2.4" fill="#f08aa6" opacity=".55"/><path d="M28 39 Q32 42.5 36 39" stroke="#b0455c" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="47" cy="19" r="3.5" fill="#e2b350"/><circle cx="47" cy="19" r="1.5" fill="#fff4c4"/></symbol>
+<symbol id="av-m" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#cfe1f6"/><path d="M16 64 Q16 47 32 45 Q48 47 48 64Z" fill="#2c5fbf"/><path d="M27 45 h10 v4 q-5 4 -10 0z" fill="#e3ad85"/><ellipse cx="32" cy="31" rx="12.5" ry="14" fill="#efc09a"/><path d="M19 29 Q17 14 32 13 Q47 14 45 29 Q44 21 38 20 Q34 23 27 21 Q21 22 19 29Z" fill="#2b1d14"/><circle cx="27" cy="32" r="1.8" fill="#2a1a12"/><circle cx="37" cy="32" r="1.8" fill="#2a1a12"/><path d="M24.5 28 h5 M34.5 28 h5" stroke="#2b1d14" stroke-width="1.6" stroke-linecap="round"/><path d="M27 39 Q32 43 37 39" stroke="#9a4a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6 5.6 21.1 7 14l-5.3-5 7.2-.9z" fill="currentColor"/></symbol>
+</defs></svg>
+
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-10px -8px 10px;padding:8px 10px;
+ background:linear-gradient(180deg,rgba(20,11,29,.96),rgba(20,11,29,.78));backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,210,94,.18)}
+.logo{font:700 21px/1 Fredoka,Inter,sans-serif;letter-spacing:.3px;color:var(--gold);white-space:nowrap}
+.logo a{color:inherit;text-decoration:none}.logo b{background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tbar{display:flex;gap:6px;align-items:center}
+.status{font-size:12px;color:#e3d3ee;text-align:right;line-height:1.2}.status b{color:var(--gold)}
+.btn{position:relative;overflow:hidden;isolation:isolate;font:800 14px/1 Inter,sans-serif;color:#f6eefa;cursor:pointer;min-height:46px;padding:12px 18px;border-radius:16px;
+ border:1px solid rgba(255,255,255,.13);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),linear-gradient(180deg,#33244a,#1c1229);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #0c0714,0 8px 16px rgba(0,0,0,.35);transition:transform .12s,filter .2s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn:hover{filter:brightness(1.12)}.btn:active{transform:translateY(2px)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn.pri{color:#2a1602;border-color:#ffe6a3;background:linear-gradient(180deg,#fff0bf,#f6c955 38%,#d9952a);box-shadow:inset 0 1px 0 #fff8dc,0 3px 0 #8a5410,0 10px 22px rgba(226,170,60,.35)}
+.btn.pri::after{content:"";position:absolute;inset:-40% auto -40% -60%;width:40%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:shine 3.2s ease-in-out infinite;z-index:-1}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.btn.sm{min-height:38px;padding:8px 12px;font-size:12.5px;border-radius:13px}
+.btn.ico{width:40px;padding:0;font-size:17px}
+.btn:disabled{filter:grayscale(.8) brightness(.7);opacity:.55;cursor:default}
+.btn .rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none;z-index:-1}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.lb{display:inline}
+@media(max-width:560px){.lb{display:none}.top .btn.sm{width:40px;padding:0;font-size:17px}.logo{font-size:18px}}
+</style>
+<div class="wrap" id="wrap">
+<div class="top"><div class="logo"><a href="../" title="Siteye dön">Kule <b>12</b></a></div>
+ <div class="tbar"><div class="status" id="status"></div>
+  <button class="btn sm ico" data-a="toggleSound" id="sndb" aria-label="Ses">🔊</button>
+  <button class="btn sm" data-a="toggleHist" id="hbtn">📜<span class="lb"> Geçmiş</span></button>
+  <button class="btn sm" data-a="showTutorial">❔<span class="lb"> Kurallar</span></button></div></div>
+
+<style>
+.series{font:800 12px Inter;color:#e3d3ee;text-align:center;margin:-2px 0 8px}.series b{color:var(--gold);font:700 16px Fredoka,Inter}
+.panel{background:var(--panel);border:1px solid rgba(255,210,94,.22);border-radius:18px;padding:10px;margin-bottom:10px}
+.panel.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 22px rgba(255,210,94,.22)}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ava{width:46px;height:46px;border-radius:50%;flex:none;border:2px solid var(--gold);background:#222;cursor:default}
+.panel.active .ava{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px) rotate(-3deg)}}
+.pn{flex:1;min-width:0}.pn b{display:block;font:700 17px Fredoka,Inter;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn small{color:#cbb8d8;font-size:12px}
+.left{text-align:right;line-height:1}.left .k{font:700 34px/1 Fredoka,Inter;color:var(--gold);text-shadow:0 2px 0 #4a2f05}.left small{display:block;font-size:10.5px;color:#cbb8d8}
+.prog{height:7px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin:0 0 10px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4));transition:width .8s cubic-bezier(.3,1.4,.5,1)}
+.zone{display:grid;grid-template-columns:minmax(0,1.15fr) repeat(4,minmax(0,1fr));gap:8px;align-items:end}
+.zl{font-size:10.5px;color:#cbb8d8;text-align:center;margin-top:4px;font-weight:700;letter-spacing:.3px}
+.slot{position:relative;aspect-ratio:5/7;border-radius:12px;border:2px dashed rgba(255,255,255,.18);background:rgba(255,255,255,.03)}
+.slot.drop{border-color:var(--gold);background:rgba(255,210,94,.12);box-shadow:0 0 0 2px rgba(255,210,94,.3),0 0 18px rgba(255,210,94,.35);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:translateY(-3px)}}
+.slot .cnt{position:absolute;right:-6px;top:-8px;z-index:3;background:#0f0818;border:1.5px solid var(--gold);color:#fff;border-radius:10px;font:800 11px Inter;padding:1px 6px}
+.fan{position:relative}
+.fan .card{position:absolute;left:0;right:0}
+.hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.backs{display:flex;gap:3px;align-items:center}
+.backs i{width:14px;height:20px;border-radius:3px;background:repeating-linear-gradient(45deg,#5c2d86 0 3px,#45206a 3px 6px);border:1px solid rgba(255,210,94,.5)}
+</style>
+<div class="series" id="series"></div>
+<div id="opp"></div>
+
+<style>
+.table{position:relative;border-radius:22px;padding:14px 12px 12px;margin-bottom:10px;
+ background:radial-gradient(ellipse at 50% 30%,#4a2470,#2a1240 70%,#1d0c2e);border:2px solid #b98a2e;
+ box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),inset 0 0 40px rgba(0,0,0,.5),0 12px 26px rgba(0,0,0,.5)}
+.table::before{content:"";position:absolute;inset:7px;border-radius:16px;border:1px dashed rgba(255,210,94,.28);pointer-events:none}
+.tz{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,1fr));gap:10px;align-items:end;position:relative}
+.need{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);z-index:3;font:800 10.5px Inter;background:#0f0818;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:1px 7px;white-space:nowrap;color:#f6eefa}
+.tl{font:700 15px Fredoka,Inter;color:var(--gold);text-align:center;margin-bottom:10px;letter-spacing:.4px}
+</style>
+<div class="table"><div class="tl">Kuleler · 1'den 12'ye</div><div class="tz" id="towers"></div></div>
+<div id="me"></div>
+<div class="msg" id="msg"></div>
+<div id="actions"></div>
+<div class="react" id="react"></div>
+<div class="keys">Kısayollar: <kbd>1</kbd>–<kbd>5</kbd> eldeki kart · <kbd>D</kbd> deste · <kbd>Esc</kbd> seçimi bırak · <kbd>M</kbd> ses</div>
+<aside class="hist" id="hist"><h3>Hamle geçmişi <button class="btn sm x" data-a="toggleHist">Kapat</button></h3><ol id="hlist"></ol></aside>
+</div>
+
+<style>
+/* cards */
+.card{position:relative;aspect-ratio:5/7;border-radius:12px;cursor:pointer;overflow:hidden;
+ background:linear-gradient(160deg,#fffaf2,#f1e6f7);border:2px solid var(--cc,#999);box-shadow:0 4px 0 rgba(0,0,0,.25),0 6px 12px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s}
+.card::before{content:"";position:absolute;inset:5px;border-radius:8px;border:2px solid var(--cc);opacity:.35}
+.card .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 clamp(26px,7vw,46px)/1 Fredoka,Inter;color:var(--cc);text-shadow:0 2px 0 rgba(0,0,0,.08)}
+.card .tl1,.card .br1{position:absolute;font:800 12px/1 Inter;color:var(--cc)}.card .tl1{left:7px;top:6px}.card .br1{right:7px;bottom:6px;transform:rotate(180deg)}
+.card .dot{position:absolute;left:50%;top:15%;transform:translateX(-50%);width:28%;aspect-ratio:1;border-radius:50%;background:var(--cc);opacity:.15}
+.r1{--cc:var(--c1)}.r2{--cc:var(--c2)}.r3{--cc:var(--c3)}.r4{--cc:var(--c4)}
+.card.wild{--cc:#ffd25e;background:radial-gradient(circle at 50% 40%,#5d2f8a,#2a1240 70%);border-color:#ffd25e}
+.card.wild .n{color:#ffd25e;text-shadow:0 0 12px rgba(255,210,94,.6)}.card.wild .n svg{width:58%;height:58%}
+.card.wild .tl1,.card.wild .br1{color:#ffd25e}
+.card.back{background:repeating-linear-gradient(45deg,#5c2d86 0 6px,#45206a 6px 12px);border-color:#ffd25e;cursor:default}
+.card.back::before{border-color:#ffd25e;opacity:.6}
+.card.back .n{color:#ffd25e;font-size:clamp(14px,3.4vw,20px)}
+.card.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--gold),0 12px 18px rgba(0,0,0,.5)}
+.card.can{box-shadow:0 0 0 2px #6ef0b0,0 6px 12px rgba(0,0,0,.35)}
+.card.dim{opacity:.45;cursor:default}
+.card.flip{animation:flipin .5s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes flipin{0%{transform:perspective(600px) rotateY(100deg) scale(.85);filter:brightness(1.8)}100%{transform:none;filter:none}}
+.card[data-drag]{touch-action:none}
+.card.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.95;transform:rotate(-6deg) scale(1.06);box-shadow:0 18px 30px rgba(0,0,0,.55)}
+.stock .card{box-shadow:0 0 0 3px rgba(255,210,94,.25),3px 3px 0 #2a1240,6px 6px 0 rgba(255,210,94,.35),0 10px 16px rgba(0,0,0,.4)}
+.msg{text-align:center;font-size:13.5px;color:#f1e3c0;min-height:20px;margin:2px 0 8px}
+.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.wait{text-align:center;padding:10px;border-radius:12px;background:rgba(0,0,0,.3);color:#e3d3ee;margin-bottom:8px;font-weight:700}
+.react{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 auto 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:6px;width:max-content;max-width:100%}
+.react:empty{display:none}
+.react button{font-size:21px;line-height:1;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03));cursor:pointer;transition:transform .15s}
+.react button:hover{transform:translateY(-3px) scale(1.12)}
+.keys{display:none}
+.hist{position:fixed;z-index:25;left:0;right:0;bottom:0;max-height:55vh;display:flex;flex-direction:column;background:rgba(18,10,26,.95);border:1px solid rgba(255,210,94,.35);border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .3s;backdrop-filter:blur(6px)}
+.hist.open{transform:none}
+.hist h3{font:700 16px Fredoka,Inter;color:var(--gold);padding:12px 14px 8px;display:flex;justify-content:space-between;align-items:center}
+.hist ol{list-style:none;overflow-y:auto;padding:0 10px 12px}
+.hist li{display:flex;gap:8px;align-items:flex-start;padding:7px 6px;border-radius:10px;font-size:12.5px;line-height:1.35}
+.hist li:first-child{background:rgba(255,210,94,.12)}
+.hist li svg{width:24px;height:24px;flex:none;border-radius:50%}.hist li .tn{color:#a995b8;font-size:10.5px;display:block}
+.hist .empty{color:#a995b8;font-size:12.5px;padding:6px 8px}
+.overlay{position:fixed;inset:0;background:rgba(10,4,16,.8);display:flex;align-items:center;justify-content:center;z-index:30;padding:18px;backdrop-filter:blur(3px)}
+.modal{background:linear-gradient(170deg,#3a1d55,#1c0e2a);border:1px solid #8a6420;border-radius:20px;padding:20px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);max-height:90vh;overflow:auto}
+.modal h2{font:700 24px Fredoka,Inter;color:var(--gold);margin-bottom:10px}
+.modal p{color:#ecdff3;font-size:14px;margin-bottom:12px;line-height:1.5}
+.modal .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.modal .btns .btn{flex:1 1 auto}
+@media(max-width:420px){.modal .btns{flex-direction:column}.modal .btns .btn{width:100%}}
+.modal input{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.35);color:#fff;font-size:16px;margin-bottom:8px;text-align:center}
+.modal input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,210,94,.2)}
+.code{font:700 40px Fredoka,Inter;letter-spacing:8px;color:var(--gold);margin:6px 0 10px}
+.sep{display:flex;align-items:center;gap:8px;color:#a995b8;font-size:12px;margin:12px 0}.sep::before,.sep::after{content:"";flex:1;height:1px;background:#4b3360}
+.avpick{display:flex;gap:10px;justify-content:center;margin:2px 0 10px}
+.avpick button{background:none;border:2px solid transparent;border-radius:50%;padding:2px;cursor:pointer}.avpick button.on{border-color:var(--gold)}
+.avpick svg{width:52px;height:52px;display:block;border-radius:50%}
+.tut{max-width:390px;padding:16px 0 14px}
+.tslides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.tslides::-webkit-scrollbar{display:none}
+.tslide{flex:0 0 100%;scroll-snap-align:center;padding:0 18px;display:flex;flex-direction:column;align-items:center}
+.tvis{height:140px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%}.tvis .card{width:64px;flex:none}
+.tvis .arrow{font:700 22px Fredoka;color:var(--gold)}
+.dots{display:flex;gap:6px;justify-content:center;margin:14px 0 12px}.dots i{width:7px;height:7px;border-radius:50%;background:#5a4070}.dots i.on{background:var(--gold);width:20px;border-radius:4px}
+.tnav{display:flex;gap:8px;padding:0 16px}.tnav .btn{flex:1}
+.pop,.emo{position:fixed;z-index:45;pointer-events:none}
+.pop{font:700 30px Fredoka;color:#ffe08a;text-shadow:0 2px 0 #5a3a0c,0 0 18px #e2b350}
+.emo{font-size:44px}
+.banner{position:fixed;left:50%;top:38%;z-index:35;pointer-events:none;transform:translate(-50%,-50%);font:700 30px Fredoka;color:#2a1602;background:linear-gradient(#fff0bf,#d9952a);padding:14px 26px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.6);white-space:nowrap}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;border-radius:2px}
+/* desktop */
+@media(min-width:1100px){
+ .wrap{max-width:1500px;display:grid;column-gap:26px;align-items:start;justify-content:center;
+  grid-template-columns:minmax(280px,340px) minmax(0,600px) minmax(280px,340px);grid-template-rows:auto auto auto auto 1fr auto auto;
+  grid-template-areas:"top top top" "series series series" "opp table hist" "opp me hist" "opp msg hist" "opp act react" "opp keys react"}
+ .top{grid-area:top}#series{grid-area:series}#opp{grid-area:opp;position:sticky;top:76px}.table{grid-area:table}#me{grid-area:me}#msg{grid-area:msg}#actions{grid-area:act}#react{grid-area:react}.hist{grid-area:hist}.keys{grid-area:keys}
+ .hist{position:static;transform:none;border-radius:18px;max-height:calc(100vh - 140px);min-height:300px}
+ .hist .x,#hbtn{display:none}
+ .keys{display:block;text-align:center;font-size:12px;color:#a995b8}
+ .keys kbd{font:700 11px Inter;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:#f6eefa}
+ .card .n{font-size:clamp(28px,2.6vw,44px)}
+ #msg{margin-top:4px}
+ #me .panel{padding:14px}
+}
+</style>
+<div id="ov"></div>
+
+<script>
+{
+/* ================= ENGINE ================= */
+const W=0; // wild card value
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function newDeck(){const d=[];for(let k=0;k<12;k++)for(let v=1;v<=12;v++)d.push(v);for(let k=0;k<18;k++)d.push(W);return shuffle(d)}
+const newPlayer=(name,uid=null)=>({name,uid,av:'',stock:[],hand:[],disc:[[],[],[],[]]});
+function freshState(n1,n2,stockN=30){
+  const deck=newDeck();const P=[newPlayer(n1),newPlayer(n2)];
+  for(let k=0;k<stockN;k++){P[0].stock.push(deck.pop());P[1].stock.push(deck.pop())}
+  const S={deck,recycle:[],towers:[[],[],[],[]],P,cur:0,over:false,winner:-1,hist:[],log:'',turn:0,v:0,status:'play',code:'',series:{},game:'kule'};
+  drawUp(S,0);return S;
+}
+function refill(S){
+  if(!S.deck.length&&S.recycle.length){S.deck=shuffle(S.recycle);S.recycle=[]}
+  if(!S.deck.length){const pool=[];S.P.forEach(p=>p.disc.forEach(d=>{while(d.length>1)pool.push(d.shift())}));if(pool.length){S.deck=shuffle(pool);S.reshuf=(S.reshuf||0)+1}}
+}
+function drawUp(S,i){const p=S.P[i];while(p.hand.length<5){refill(S);if(!S.deck.length)break;p.hand.push(S.deck.pop())}}
+const need=t=>t.length+1;
+const canPlay=(card,t)=>t.length<12&&(card===W||card===need(t));
+function srcCard(S,i,src){const p=S.P[i];if(src.k==='h')return p.hand[src.i];if(src.k==='s')return p.stock[p.stock.length-1];if(src.k==='d'){const d=p.disc[src.i];return d[d.length-1]}}
+function takeSrc(S,i,src){const p=S.P[i];if(src.k==='h')return p.hand.splice(src.i,1)[0];if(src.k==='s')return p.stock.pop();if(src.k==='d')return p.disc[src.i].pop()}
+/* returns {ok, completed, emptied, won} */
+function play(S,i,src,ti){
+  const c=srcCard(S,i,src);const t=S.towers[ti];
+  if(c===undefined||S.over||S.cur!==i||!canPlay(c,t))return{ok:false};
+  takeSrc(S,i,src);t.push(c);S.passes=0;const res={ok:true,card:c,val:t.length};
+  if(t.length===12){S.recycle.push(...t);S.towers[ti]=[];res.completed=true}
+  const p=S.P[i];
+  if(src.k==='s'&&!p.stock.length){S.over=true;S.winner=i;res.won=true}
+  else if(!p.hand.length){drawUp(S,i);res.refilled=true}
+  return res;
+}
+function discard(S,i,hi,di){
+  const p=S.P[i];if(S.over||S.cur!==i||hi<0||hi>=p.hand.length||di<0||di>3)return false;
+  p.disc[di].push(p.hand.splice(hi,1)[0]);S.passes=0;
+  S.cur=1-i;S.turn++;drawUp(S,S.cur);
+  if(!S.P[S.cur].hand.length&&!S.deck.length){}// rare: nothing to draw
+  return true;
+}
+function passTurn(S,i){if(S.over||S.cur!==i||S.P[i].hand.length)return false;S.passes=(S.passes||0)+1;
+  if(S.passes>=4){S.over=true;const a=S.P[0].stock.length,b=S.P[1].stock.length;S.winner=a===b?-1:(a<b?0:1);return true}
+  S.cur=1-i;S.turn++;drawUp(S,S.cur);return true}
+const label=c=>c===W?'Yıldız':String(c);
+/* ---------- bot ---------- */
+function botPlan(S,i){ // returns list of actions [{type:'play',src,ti}|{type:'disc',hi,di}]
+  const acts=[];const sim=JSON.parse(JSON.stringify(S));let guard=0,refilled=false;
+  const P_=(src,ti)=>{acts.push({type:'play',src,ti});const r=play(sim,i,src,ti);if(r.refilled)refilled=true};
+  while(!sim.over&&!refilled&&guard++<60){
+    const p=sim.P[i];let done=false;const st=p.stock[p.stock.length-1];
+    // 1. stock card directly
+    for(let t=0;t<4&&!done;t++)if(st!==undefined&&st!==W&&canPlay(st,sim.towers[t])){P_({k:'s'},t);done=true}
+    if(done)continue;
+    // 2. build toward stock: find tower where stock fits after k cards, play next needed non-wild from discard/hand
+    if(st!==undefined&&st!==W){
+      for(let t=0;t<4&&!done;t++){const tw=sim.towers[t];if(tw.length>=st-1)continue;const nx=need(tw);
+        const srcs=[...p.disc.map((d,k)=>({k:'d',i:k,c:d[d.length-1]})),...p.hand.map((c,k)=>({k:'h',i:k,c}))].filter(s=>s.c===nx);
+        if(srcs.length){const s=srcs[0];P_({k:s.k,i:s.i},t);done=true}}
+      if(done)continue;
+    }
+    if(st===W){for(let t=0;t<4&&!done;t++)if(canPlay(W,sim.towers[t])){P_({k:'s'},t);done=true}if(done)continue}
+    // 3. play discard tops that fit (free up piles)
+    for(let k=0;k<4&&!done;k++){const d=p.disc[k];const c=d[d.length-1];if(c===undefined||c===W)continue;for(let t=0;t<4&&!done;t++)if(canPlay(c,sim.towers[t])){P_({k:'d',i:k},t);done=true}}
+    if(done)continue;
+    // 4. hand numbers that fit
+    for(let h=0;h<p.hand.length&&!done;h++){const c=p.hand[h];if(c===W)continue;for(let t=0;t<4&&!done;t++)if(canPlay(c,sim.towers[t])){P_({k:'h',i:h},t);done=true}}
+    if(done)continue;
+    // 5. wild from hand only if it lets the stock card go next
+    if(st!==undefined&&st!==W){const wi=p.hand.indexOf(W);if(wi>-1)for(let t=0;t<4&&!done;t++)if(need(sim.towers[t])===st-1&&canPlay(W,sim.towers[t])){P_({k:'h',i:wi},t);done=true}}
+    if(!done)break;
+  }
+  if(!sim.over&&!refilled){const p=sim.P[i];if(p.hand.length){
+    // discard: prefer card one below a pile top (descending), else empty pile, else highest card on pile with highest top
+    let best=null;
+    p.hand.forEach((c,h)=>{if(c===W)return;p.disc.forEach((d,k)=>{const top=d[d.length-1];let sc=top===undefined?20:top===c+1?50:top===c?30:top>c?10-(top-c):-(c-top);sc+=c/20;if(!best||sc>best.sc)best={sc,h,k}})});
+    if(!best)best={h:p.hand.length-1,k:p.disc.reduce((m,d,k)=>d.length<p.disc[m].length?k:m,0)};
+    acts.push({type:'disc',hi:best.h,di:best.k});
+  }}
+  return acts;
+}
+/* ================= /ENGINE ================= */
+
+let S=null,mode='local',sel=null,db=null,myId=null,ref=null,unsub=null,saveQ=Promise.resolve(),endShown=false,started=false,pick=null,botBusy=false;
+let myAv='';try{myAv=localStorage.getItem('k12_av')||''}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduceM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const avOf=p=>p&&(p.av||(/beyz|ay[sş]e|zeynep|elif|merve|esra/i.test(p.name||'')?'f':'m'));
+const mySeat=()=>mode==='online'?S.P.findIndex(p=>p.uid===myId):mode==='bot'?0:S.cur;
+const myTurn=()=>S&&!S.over&&S.status==='play'&&(mode==='local'||(mode==='bot'&&S.cur===0)||(mode==='online'&&S.P[S.cur].uid===myId));
+const rng=c=>c===W?'wild':'r'+Math.ceil(c/3);
+function cardHTML(c,attrs='',extra=''){
+  if(c===undefined)return '';
+  if(c===W)return `<div class="card wild ${extra}" ${attrs}><span class="tl1">★</span><span class="n"><svg viewBox="0 0 24 24"><use href="#star"/></svg></span><span class="br1">★</span></div>`;
+  return `<div class="card ${rng(c)} ${extra}" ${attrs}><span class="dot"></span><span class="tl1">${c}</span><span class="n">${c}</span><span class="br1">${c}</span></div>`;
+}
+const back=(t='')=>`<div class="card back"><span class="n">${t}</span></div>`;
+function msg(t){$('msg').textContent=t}
+window.openOv=h=>{$('ov').innerHTML=`<div class="overlay" data-a="bgClose">${h}</div>`};
+window.closeOv=()=>{$('ov').innerHTML=''};
+
+/* ---------- moves (UI) ---------- */
+function logMove(txt){S.log=txt;S.hist=(S.hist||[]).concat([{p:S.cur,t:txt,n:(S.hist||[]).length+1}]).slice(-80)}
+function srcName(src){return src.k==='h'?'elinden':src.k==='s'?'destesinden':'atma yığınından'}
+function doPlay(src,ti,fromBot){
+  const i=S.cur,p=S.P[i];const c=srcCard(S,i,src);
+  const from=fromBot?null:selEl(src);const to=document.querySelector(`[data-tower="${ti}"]`);
+  const r=play(S,i,src,ti);if(!r.ok){if(!fromBot)msg('Bu kart o kuleye gitmez.');return false}
+  flyCard(from||to,to,c);sfx(r.completed?'done':'card');
+  let t=`${p.name} ${srcName(src)} ${label(c)} koydu${c===W?` (${r.val} yerine)`:''}.`;
+  if(r.completed)t+=' Kule 12\'ye ulaştı ve temizlendi!';
+  if(r.won)t+=` ${p.name} destesini bitirdi!`;
+  if(r.refilled)t+=' Eli bitti, 5 kart çekti.';
+  logMove(t);sel=null;
+  if(r.won)finishGame();
+  commit();return true;
+}
+function doDiscard(hi,di,fromBot){
+  const i=S.cur,p=S.P[i],c=p.hand[hi];
+  if(!discard(S,i,hi,di))return false;sfx('tok');
+  logMove(`${p.name} ${label(c)} kartını ${di+1}. atma yığınına bıraktı, sıra ${S.P[S.cur].name}'da.`);sel=null;
+  commit();afterTurn();return true;
+}
+window.doPass=()=>{const i=S.cur,p=S.P[i];if(!passTurn(S,i))return;logMove(S.over?'Kimse oynayamıyor: destesinde daha az kart kalan kazandı.':`${p.name} elinde kart kalmadığı için sırayı geçti.`);sel=null;if(S.over)finishGame();commit();afterTurn()};
+function finishGame(){
+  const w=S.winner;if(w>-1){S.series=S.series||{};const k=seatKey(w);S.series[k]=(S.series[k]||0)+1;if(mode==='bot'){try{localStorage.setItem('k12_bots',JSON.stringify(S.series))}catch(e){}}}
+}
+function afterTurn(){
+  if(S.over)return;
+  if(mode==='local')passScreen();
+  if(mode==='bot'&&S.cur===1)setTimeout(botTurn,900);
+}
+function botTurn(){
+  if(mode!=='bot'||!S||S.over||S.cur!==1||botBusy)return;botBusy=true;
+  const acts=botPlan(S,1);let k=0;
+  const step=()=>{if(!S||S.over||mode!=='bot'){botBusy=false;return}
+    let a=acts[k++];if(!a){if(!S.over&&S.cur===1){acts.push(...botPlan(S,1));a=acts[k++]}if(!a){botBusy=false;if(!S.over&&S.cur===1&&!S.P[1].hand.length)doPass();return}}
+    if(a.type==='play')doPlay(a.src,a.ti,true);else{botBusy=false;doDiscard(a.hi,a.di,true);return}
+    setTimeout(step,650)};
+  step();
+}
+const seatKey=i=>mode==='online'?(S.P[i].uid||'p'+i):'p'+i;
+
+/* selection */
+function selEl(src){if(!src)return null;const me=mySeat();
+  if(src.k==='h')return document.querySelector(`#me [data-src="h|${src.i}"]`);
+  if(src.k==='s')return document.querySelector(`#me [data-src="s"]`);
+  return document.querySelector(`#me [data-src="d|${src.i}"]`)}
+window.pickSrc=(k,i)=>{
+  if(!myTurn())return msg(S&&S.status==='wait'?'Rakip bekleniyor…':'Sıra rakibinde.');
+  const src={k,i:i===undefined?undefined:+i};const c=srcCard(S,S.cur,src);if(c===undefined)return;
+  sel=(sel&&sel.k===src.k&&sel.i===src.i)?null:src;sfx('pop');render();
+  if(sel){const ok=S.towers.some(t=>canPlay(c,t));msg(ok?'Parlayan kuleye bırak'+(sel.k==='h'?' ya da atma yığınına at.':'.'):sel.k==='h'?'Bu kart şu an kulelere gitmez. Atma yığınına bırakıp turu bitirebilirsin.':'Bu kart şu an hiçbir kuleye gitmiyor.')}
+  else msg('');
+};
+window.toTower=ti=>{if(!myTurn()||!sel)return;doPlay(sel,+ti)};
+window.toDisc=di=>{if(!myTurn())return;if(!sel||sel.k!=='h')return msg('Atma yığınına sadece elindeki bir kartı bırakabilirsin.');doDiscard(sel.i,+di)};
+
+/* ---------- render ---------- */
+function oppHTML(i){
+  const p=S.P[i];const st=p.stock[p.stock.length-1];
+  return `<div class="panel ${S.cur===i&&!S.over?'active':''}" data-seat="${i}"><div class="ph"><svg class="ava" viewBox="0 0 64 64"><use href="#av-${avOf(p)}"/></svg>
+   <div class="pn"><b>${esc(p.name||'Bekleniyor…')}</b><small>Elinde ${p.hand.length} kart <span class="backs">${'<i></i>'.repeat(p.hand.length)}</span></small></div>
+   <div class="left"><span class="k" data-left>${p.stock.length}</span><small>destede kalan</small></div></div>
+   <div class="prog"><i style="width:${Math.max(2,100-p.stock.length/(S.stockN||30)*100)}%"></i></div>
+   <div class="zone"><div><div class="slot stock">${p.stock.length?cardHTML(st):''}${p.stock.length?`<span class="cnt">${p.stock.length}</span>`:''}</div><div class="zl">Deste</div></div>
+   ${p.disc.map((d,k)=>`<div><div class="slot">${d.length?cardHTML(d[d.length-1]):''}${d.length>1?`<span class="cnt">${d.length}</span>`:''}</div><div class="zl">Atma ${k+1}</div></div>`).join('')}</div></div>`;
+}
+function meHTML(i){
+  const p=S.P[i];const st=p.stock[p.stock.length-1];const mine=myTurn()&&S.cur===i;
+  const selC=sel?srcCard(S,S.cur,sel):undefined;
+  const can=c=>mine&&c!==undefined&&S.towers.some(t=>canPlay(c,t));
+  const isSel=(k,j)=>sel&&sel.k===k&&(k==='s'||sel.i===j);
+  const dropD=mine&&sel&&sel.k==='h';
+  return `<div class="panel ${S.cur===i&&!S.over?'active':''}" data-seat="${i}"><div class="ph"><svg class="ava" data-a="toggleAv" viewBox="0 0 64 64"><use href="#av-${avOf(p)}"/></svg>
+   <div class="pn"><b>${esc(p.name)}${mode==='online'?' (sen)':''}</b><small>${mine?'Sıra sende: kart koy, sonra bir kart atıp turu bitir.':'Rakibin oynuyor…'}</small></div>
+   <div class="left"><span class="k" data-left>${p.stock.length}</span><small>destede kalan</small></div></div>
+   <div class="prog"><i style="width:${Math.max(2,100-p.stock.length/(S.stockN||30)*100)}%"></i></div>
+   <div class="zone"><div><div class="slot stock">${p.stock.length?cardHTML(st,`data-a="pickSrc|s" data-src="s" data-drag="s"`,`${isSel('s')?'sel':''} ${can(st)?'can':''}`):''}${p.stock.length?`<span class="cnt">${p.stock.length}</span>`:''}</div><div class="zl">Deste</div></div>
+   ${p.disc.map((d,k)=>{const top=d[d.length-1];return `<div><div class="slot ${dropD?'drop':''}" data-disc="${k}" ${dropD?`data-a="toDisc|${k}"`:''}>${d.length?cardHTML(top,dropD?'':`data-a="pickSrc|d|${k}" data-src="d|${k}" data-drag="d|${k}"`,`${isSel('d',k)?'sel':''} ${!dropD&&can(top)?'can':''}`):''}${d.length>1?`<span class="cnt">${d.length}</span>`:''}</div><div class="zl">Atma ${k+1}</div></div>`}).join('')}</div>
+   <div class="hand">${[0,1,2,3,4].map(h=>p.hand[h]===undefined?'<div class="slot"></div>':cardHTML(p.hand[h],`data-a="pickSrc|h|${h}" data-src="h|${h}" data-drag="h|${h}"`,`${isSel('h',h)?'sel':''} ${can(p.hand[h])?'can':''}`)).join('')}</div></div>`;
+}
+let prevTowers=null,prevPts=null,prevMine=null,prevHistN=0;
+function render(){
+  if(!S)return;
+  let me=mySeat();if(me<0)me=0;const op=1-me;
+  $('opp').innerHTML=oppHTML(op);$('me').innerHTML=meHTML(me);
+  const selC=sel&&myTurn()?srcCard(S,S.cur,sel):undefined;
+  $('towers').innerHTML=`<div><div class="slot">${S.deck.length?back(S.deck.length):''}</div><div class="zl">Çekme (${S.deck.length})</div></div>`+
+   S.towers.map((t,k)=>{const top=t[t.length-1];const drop=selC!==undefined&&canPlay(selC,t);
+    const shown=top===undefined?'':top===W?`<div class="card wild"><span class="tl1">${t.length}</span><span class="n"><svg viewBox="0 0 24 24"><use href="#star"/></svg></span><span class="br1">${t.length}</span></div>`:cardHTML(top);
+    return `<div><div class="slot ${drop?'drop':''}" data-tower="${k}" ${drop?`data-a="toTower|${k}"`:''}>${shown}<span class="need">${t.length?`sıradaki: ${t.length+1}`:'1 ile başla'}</span></div><div class="zl">Kule ${k+1}</div></div>`}).join('');
+  // flip new tower tops
+  const now=S.towers.map(t=>t.length);if(prevTowers&&!reduceM())now.forEach((n,k)=>{if(n!==prevTowers[k]&&n>0){document.querySelector(`[data-tower="${k}"] .card`)?.classList.add('flip')}});prevTowers=now;
+  const tn=esc(S.P[S.cur].name);
+  $('status').innerHTML=S.status==='wait'?`Oda <b>${esc(S.code)}</b>`:S.over?'Oyun bitti':myTurn()?'<b>Senin sıran</b>':`Sıra: <b>${tn}</b>`;
+  $('actions').innerHTML=S.over?'':myTurn()?`<div class="actions"><button class="btn" data-a="showHint">💡 İpucu</button>${sel?'<button class="btn" data-a="clearSel">Seçimi bırak</button>':''}${!S.P[S.cur].hand.length?'<button class="btn pri" data-a="doPass">Sırayı geç</button>':''}</div>`:`<div class="wait">${S.status==='wait'?'Rakibin odaya katılması bekleniyor…':tn+(mode==='bot'?' düşünüyor…':' oynuyor…')}</div>`;
+  if(!sel&&S.log)$('msg').textContent=S.log;
+  renderHist();renderReact();renderSeries();fx();
+  if(S.over&&!endShown){endShown=true;setTimeout(endModal,600)}
+}
+function renderHist(){const h=S.hist||[];
+  $('hlist').innerHTML=h.length?h.slice().reverse().map(e=>{const p=S.P[e.p]||{};return `<li><svg viewBox="0 0 64 64"><use href="#av-${avOf(p)}"/></svg><span><span class="tn">${e.n}. hamle</span>${esc(e.t)}</span></li>`}).join(''):'<div class="empty">Henüz hamle yok.</div>';
+  prevHistN=h.length}
+function renderSeries(){const sr=S.series;const el=$('series');if(!sr||!Object.keys(sr).length||!S.P[1].name){el.innerHTML='';return}
+  el.innerHTML=`Seri: ${esc(S.P[0].name)} <b>${sr[seatKey(0)]||0}</b> – <b>${sr[seatKey(1)]||0}</b> ${esc(S.P[1].name)}`}
+function fx(){
+  const lefts=S.P.map(p=>p.stock.length);
+  if(prevPts&&!reduceM())lefts.forEach((v,i)=>{const d=prevPts[i]-v;if(d>0){const el=document.querySelector(`.panel[data-seat="${i}"] [data-left]`);if(!el)return;const r=el.getBoundingClientRect();
+    const pop=document.createElement('div');pop.className='pop';pop.textContent='−'+d;pop.style.left=(r.left-6)+'px';pop.style.top=(r.top-6)+'px';document.body.appendChild(pop);
+    pop.animate([{transform:'translateY(0) scale(.6)',opacity:0},{transform:'translateY(-16px) scale(1.2)',opacity:1,offset:.25},{transform:'translateY(-56px)',opacity:0}],{duration:1300,easing:'ease-out'}).onfinish=()=>pop.remove();}});
+  prevPts=lefts;
+  const mine=myTurn()&&mode!=='local';
+  if(mine&&prevMine===false){sfx('turn');if(!reduceM()){const b=document.createElement('div');b.className='banner';b.textContent='Senin sıran!';document.body.appendChild(b);
+    b.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:'translate(-50%,-50%) scale(1.08)',opacity:1,offset:.25},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.75},{transform:'translate(-50%,-80%) scale(.9)',opacity:0}],{duration:1500}).onfinish=()=>b.remove()}}
+  prevMine=mine;
+}
+function flyCard(from,to,c){
+  if(reduceM()||!from||!to)return;const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+  const d=document.createElement('div');d.innerHTML=cardHTML(c);const el=d.firstElementChild;el.style.cssText=`position:fixed;z-index:40;pointer-events:none;left:${a.left}px;top:${a.top}px;width:${a.width}px`;document.body.appendChild(el);
+  el.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${(b.left-a.left)/2}px,${(b.top-a.top)/2-30}px) rotate(-8deg) scale(1.1)`,offset:.5},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) rotate(0) scale(${b.width/a.width})`}],{duration:420,easing:'cubic-bezier(.4,0,.3,1)'}).onfinish=()=>el.remove();
+}
+function endModal(){
+  const w=S.P[S.winner];confetti();sfx('win');
+  openOv(`<div class="modal">${w?`<svg class="ava" viewBox="0 0 64 64" style="width:84px;height:84px;margin-bottom:8px"><use href="#av-${avOf(w)}"/></svg>`:''}<h2>${w?esc(w.name)+' kazandı!':'Berabere!'}</h2>
+  <p>${S.P.map(p=>`${esc(p.name)}: destede ${p.stock.length} kart kaldı`).join('<br>')}</p>
+  <div class="btns">${mode==='online'?'<button class="btn pri" data-a="rematch">Rövanş</button>':mode==='bot'?'<button class="btn pri" data-a="startBot">Tekrar oyna</button>':''}<button class="btn" data-a="startScreen">Ana menü</button></div></div>`);
+}
+function confetti(){if(reduceM())return;const cols=['#2bb3a3','#f2a93b','#ef5d6f','#8b6cf0','#ffd25e','#fff'];
+  for(let k=0;k<90;k++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=cols[k%6];document.body.appendChild(c);
+    c.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${(Math.random()-.5)*160}px,${innerHeight+40}px) rotate(${Math.random()*720}deg)`}],{duration:2200+Math.random()*1800,delay:Math.random()*600,fill:'both'}).onfinish=()=>c.remove()}}
+function passScreen(){const p=S.P[S.cur];openOv(`<div class="modal"><h2>Sıra: ${esc(p.name)}</h2><p>Telefonu ${esc(p.name)} adlı oyuncuya ver.</p><div class="btns"><button class="btn pri" data-a="closeOv">Hazırım</button></div></div>`)}
+
+/* ---------- hint ---------- */
+window.showHint=()=>{if(!myTurn())return;const plan=botPlan(S,S.cur);const a=plan[0];if(!a)return;
+  if(a.type==='play'){sel=a.src;render();msg(`İpucu: seçili kartı ${a.ti+1}. kuleye koy.`)}else{sel={k:'h',i:a.hi};render();msg(`İpucu: oynanacak kart kalmadı. Seçili kartı ${a.di+1}. atma yığınına bırak.`)}};
+window.clearSel=()=>{sel=null;msg('');render()};
+
+/* ---------- drag & drop ---------- */
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.btn');if(b&&!b.disabled&&!reduceM()){const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2;const sp=document.createElement('span');sp.className='rip';sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)}
+  const c=e.target.closest('[data-drag]');if(!c||!myTurn())return;
+  drag={el:c,x:e.clientX,y:e.clientY,moved:false,ghost:null,id:e.pointerId};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)>8){drag.moved=true;const [k,i]=drag.el.dataset.drag.split('|');sel={k,i:i===undefined?undefined:+i};render();
+    const r=drag.el.getBoundingClientRect();drag.w=r.width;drag.ghost=document.createElement('div');drag.ghost.innerHTML=cardHTML(srcCard(S,S.cur,sel));drag.ghost=drag.ghost.firstElementChild;drag.ghost.classList.add('ghost');drag.ghost.style.width=r.width+'px';document.body.appendChild(drag.ghost);drag.ox=dx+ (e.clientX-r.left)-dx;drag.oy=(e.clientY-r.top)}
+  if(drag.moved&&drag.ghost){drag.ghost.style.left=(e.clientX-drag.w/2)+'px';drag.ghost.style.top=(e.clientY-drag.w*0.7)+'px';e.preventDefault()}
+},{passive:false});
+document.addEventListener('pointerup',e=>{
+  if(!drag)return;const d=drag;drag=null;
+  if(!d.moved)return;d.ghost&&d.ghost.remove();
+  const under=document.elementFromPoint(e.clientX,e.clientY);const tw=under&&under.closest('[data-tower]');const ds=under&&under.closest('[data-disc]');
+  if(tw&&sel)doPlay(sel,+tw.dataset.tower);else if(ds&&sel&&sel.k==='h')doDiscard(sel.i,+ds.dataset.disc);else render();
+  window.__dragged=Date.now();
+});
+
+/* ---------- sound ---------- */
+let actx=null,muted=false;try{muted=localStorage.getItem('k12_mute')==='1'}catch(e){}
+function au(){if(muted)return null;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
+function tone(f,t0,d,type='sine',v=.16){const a=au();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+function noise(t0,d,v=.12){const a=au();if(!a)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=1800;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start(a.currentTime+t0)}
+function sfx(k){if(muted)return;
+  if(k==='card'){noise(0,.16,.15);tone(700,.04,.1,'sine',.06)}
+  else if(k==='tok'){tone(520,0,.12,'triangle',.12);tone(390,.07,.14,'triangle',.1)}
+  else if(k==='done'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.3,'triangle',.15))}
+  else if(k==='turn'){tone(880,0,.25,'sine',.12);tone(1320,.12,.35,'sine',.1)}
+  else if(k==='win'){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.4,'square',.07))}
+  else if(k==='pop'){tone(990,0,.07,'sine',.1)}}
+window.toggleSound=()=>{muted=!muted;try{localStorage.setItem('k12_mute',muted?'1':'0')}catch(e){};$('sndb').textContent=muted?'🔇':'🔊';if(!muted)sfx('pop')};
+
+/* ---------- reactions ---------- */
+const EMO=['😂','😡','😍','👏','😱','❤️'];let rref=null,runsub=null;
+function renderReact(){$('react').innerHTML=S&&S.status==='play'&&!S.over&&mode!=='local'?EMO.map((e,k)=>`<button data-a="sendReact|${k}" aria-label="Tepki">${e}</button>`).join(''):''}
+function showEmo(e,seat){sfx('pop');if(reduceM())return;const el=document.querySelector(`.panel[data-seat="${seat}"] .ava`);const r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};const n=e==='❤️'?7:1;
+  for(let k=0;k<n;k++){const d=document.createElement('div');d.className='emo';d.textContent=e;d.style.left=(r.left+r.width/2-22+(n>1?(Math.random()-.5)*120:0))+'px';d.style.top=(r.top-10)+'px';document.body.appendChild(d);
+    d.animate([{transform:'translateY(0) scale(.3)',opacity:0},{transform:'translateY(-30px) scale(1.3)',opacity:1,offset:.2},{transform:`translateY(-${140+Math.random()*80}px)`,opacity:0}],{duration:1800,delay:k*120,fill:'both'}).onfinish=()=>d.remove()}}
+window.sendReact=k=>{const e=EMO[k];if(!e)return;showEmo(e,Math.max(0,mySeat()));if(mode==='online'&&rref)rref.set({e,u:myId,t:Date.now()}).catch(()=>{})};
+
+/* ---------- history panel, avatar ---------- */
+window.toggleHist=()=>$('hist').classList.toggle('open');
+window.toggleAv=()=>{if(!S)return;const i=mySeat();if(i<0)return;const p=S.P[i];p.av=avOf(p)==='f'?'m':'f';myAv=p.av;try{localStorage.setItem('k12_av',myAv)}catch(e){};commit()};
+
+/* ---------- Supabase (site login) ---------- */
+const SBU="https://llnqzaxdjkapttfvtkvb.supabase.co",SBK="sb_publishable_xKML_pymAlxqcG8Mp8lLRA_s3cEyBUw",TBL="tas_loncasi";
+let sb=null,myName='';
+function gameRef(code){return{
+  async get(){const r=await sb.from(TBL).select('state,v').eq('code',code).maybeSingle();if(r.error)throw r.error;return r.data?{s:r.data.state,v:r.data.v}:null},
+  async set(d){const r=await sb.from(TBL).upsert({code,state:d.s,v:d.v,updated_at:new Date().toISOString()},{onConflict:'code'});if(r.error)throw r.error},
+  onSnapshot(cb){let live=true;this.get().then(d=>{if(live&&d)cb(d)}).catch(()=>{});
+    const ch=sb.channel('k12-'+code).on('postgres_changes',{event:'*',schema:'public',table:TBL,filter:'code=eq.'+code},p=>{const n=p.new;if(n&&n.state)cb({s:n.state,v:n.v})}).subscribe(st=>{if(st==='SUBSCRIBED')this.get().then(d=>{if(live&&d)cb(d)}).catch(()=>{})});
+    return()=>{live=false;sb.removeChannel(ch)}}}}
+function reactRef(code){let ch=null;return{
+  async set(d){if(ch)await ch.send({type:'broadcast',event:'r',payload:d})},
+  onSnapshot(cb){ch=sb.channel('k12r-'+code,{config:{broadcast:{self:false}}}).on('broadcast',{event:'r'},m=>cb(m.payload)).subscribe();return()=>{sb.removeChannel(ch);ch=null}}}}
+async function afterLogin(user){myId=user.id;
+  try{const r=await sb.from('members').select('*');const m=(r.data||[]).find(x=>(x.email||'').toLowerCase()===(user.email||'').toLowerCase());if(m&&m.name)myName=m.name}catch(e){}
+  db=true}
+async function initSb(){try{
+  if(!window.supabase)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='../supabase.js';sc.onload=res;sc.onerror=rej;document.head.append(sc)});
+  sb=window.supabase.createClient(SBU,SBK,{auth:{persistSession:true,storageKey:'ba-sb',autoRefreshToken:true}});
+  const s=await sb.auth.getSession();if(s.data&&s.data.session)await afterLogin(s.data.session.user);
+}catch(e){}}
+let sbP=initSb();
+async function ready(){
+  if(db&&myId)return true;
+  openOv(`<div class="modal"><h2>Bağlanıyor…</h2><p>Sunucuya bağlanılıyor.</p></div>`);
+  await Promise.race([sbP,new Promise(r=>setTimeout(r,12000))]);
+  if(db&&myId)return true;
+  if(sb){showLogin();return false}
+  openOv(`<div class="modal"><h2>Bağlanılamadı</h2><p>Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.</p><div class="btns"><button class="btn" data-a="startScreen">Geri</button></div></div>`);return false;
+}
+function showLogin(){
+  openOv(`<div class="modal"><h2>Giriş yap</h2><p>Online oynamak için sitedeki hesabınla giriş yap.</p>
+  <form id="lgf"><input id="lgE" type="email" placeholder="E-posta" autocomplete="username"><input id="lgP" type="password" placeholder="Şifre" autocomplete="current-password">
+  <div class="btns"><button class="btn pri" type="submit">Giriş yap</button><button class="btn" type="button" data-a="startScreen">Geri</button></div><p id="lgM" style="margin-top:10px"></p></form></div>`);
+  $('lgf').addEventListener('submit',async e=>{e.preventDefault();$('lgM').textContent='Giriş yapılıyor…';
+    const r=await sb.auth.signInWithPassword({email:$('lgE').value.trim(),password:$('lgP').value});
+    if(r.error){$('lgM').textContent=/invalid|credential/i.test(r.error.message||'')?'E-posta ya da şifre yanlış.':'Olmadı, tekrar dene.';return}
+    await afterLogin(r.data.user);startScreen()});
+}
+function save(){if(mode!=='online'||!ref)return;S.v++;const d={s:JSON.parse(JSON.stringify(S)),v:S.v};saveQ=saveQ.then(()=>ref.set(d)).catch(()=>msg('Kaydedilemedi, bağlantını kontrol et.'))}
+function commit(){save();render()}
+function listen(code){
+  if(unsub)try{unsub()}catch(e){};ref=gameRef(code);
+  unsub=ref.onSnapshot(d=>{const st=d.s;if(!st||st.game!=='kule')return;if(S&&S.code===st.code&&st.v<S.v)return;
+    const pc=S&&S.cur;S=st;if(pc!==S.cur)sel=null;if(!S.over)endShown=false;
+    if(S.status==='play'&&$('ov').querySelector('.code'))closeOv();render()});
+  if(runsub)try{runsub()}catch(e){};rref=reactRef(code);runsub=rref.onSnapshot(d=>{if(!d||!d.e||d.u===myId||!S)return;const seat=S.P.findIndex(p=>p.uid===d.u);if(seat>-1&&EMO.includes(d.e))showEmo(d.e,seat)});
+  try{localStorage.setItem('k12_room',code)}catch(e){}
+  try{history.replaceState(null,'','#oda-'+code)}catch(e){}
+}
+const roomKey=c=>'K-'+c;
+window.createRoom=async()=>{started=true;const name=($('nm').value||'').trim().slice(0,16)||'Oyuncu 1';
+  if(!await ready())return;
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const code=Array.from({length:4},()=>A[rnd(A.length)]).join('');
+  mode='online';S=freshState(name,'');S.stockN=30;S.P[0].uid=myId;S.P[0].av=myAv||avOf({name});S.status='wait';S.code=code;endShown=false;prevTowers=null;
+  listen(roomKey(code));save();render();
+  openOv(`<div class="modal"><h2>Oda hazır</h2><p>Bu kodu ya da linki rakibine gönder:</p><div class="code">${code}</div>
+  <div class="btns"><button class="btn pri" id="invb" data-a="copyInvite|${code}">Davet linkini kopyala</button></div><p style="margin-top:12px">Rakip katılınca oyun kendiliğinden başlar.</p></div>`);
+};
+window.copyInvite=c=>{const link=location.origin+location.pathname+'#oda-'+c;try{navigator.clipboard.writeText(link).then(()=>{const b=$('invb');if(b)b.textContent='Link kopyalandı ✓'},()=>{})}catch(e){}};
+window.joinRoom=async()=>{started=true;const name=($('nm').value||'').trim().slice(0,16)||'Oyuncu 2';const code=($('cd').value||'').trim().toUpperCase();
+  if(code.length!==4)return msg('4 haneli oda kodunu gir.');
+  if(!await ready())return;
+  const r=gameRef(roomKey(code));let d=null;try{d=await r.get()}catch(e){}
+  if(!d||!d.s||d.s.game!=='kule'){openOv(`<div class="modal"><h2>Oda bulunamadı</h2><p>Kodu kontrol et.</p><div class="btns"><button class="btn" data-a="startScreen">Geri</button></div></div>`);return}
+  const st=d.s;mode='online';endShown=false;prevTowers=null;
+  if(st.P.some(p=>p.uid===myId)){S=st;listen(roomKey(code));closeOv();render();return}
+  if(st.P[1].uid){openOv(`<div class="modal"><h2>Oda dolu</h2><p>Bu odada zaten iki oyuncu var.</p><div class="btns"><button class="btn" data-a="startScreen">Geri</button></div></div>`);return}
+  st.P[1].uid=myId;st.P[1].name=name;st.P[1].av=myAv||avOf({name});st.status='play';st.v=(st.v||0)+1;
+  st.hist=[{p:1,t:`${name} odaya katıldı. ${st.P[0].name} başlıyor!`,n:1}];st.log=st.hist[0].t;
+  openOv(`<div class="modal"><h2>Katılınıyor…</h2></div>`);
+  try{await r.set({s:st,v:st.v})}catch(e){openOv(`<div class="modal"><h2>Katılamadın</h2><p>Bağlantını kontrol edip tekrar dene.</p><div class="btns"><button class="btn" data-a="startScreen">Geri</button></div></div>`);return}
+  S=st;listen(roomKey(code));closeOv();render();
+};
+window.rematch=()=>{const old=S;S=freshState(old.P[1].name,old.P[0].name);S.stockN=30;S.P[0].uid=old.P[1].uid;S.P[1].uid=old.P[0].uid;S.P[0].av=old.P[1].av;S.P[1].av=old.P[0].av;
+  S.code=old.code;S.v=old.v;S.series=old.series||{};S.hist=[{p:0,t:'Rövanş başladı!',n:1}];S.log='Rövanş başladı!';endShown=false;prevTowers=null;closeOv();commit()};
+window.resumeRoom=()=>{let c='';try{c=(localStorage.getItem('k12_room')||'').replace(/^K-/,'')}catch(e){};if(!c)return;startScreen();$('cd').value=c;joinRoom()};
+
+/* ---------- offline modes ---------- */
+window.startBot=()=>{started=true;mode='bot';const a=($('nm').value||'').trim().slice(0,16)||'Oyuncu 1';
+  S=freshState(a,'Kule Botu',20);S.stockN=20;S.P[0].av=myAv||avOf({name:a});S.P[1].av=S.P[0].av==='f'?'m':'f';
+  try{S.series=JSON.parse(localStorage.getItem('k12_bots')||'{}')}catch(e){}
+  endShown=false;prevTowers=null;sel=null;closeOv();render();msg('Bilgisayara karşı oynuyorsun (20 kartlık deste). İlk hamle senin!')};
+window.startLocal=()=>{started=true;mode='local';const a=($('nm').value||'').trim().slice(0,16)||'Oyuncu 1';
+  S=freshState(a,'Oyuncu 2');S.stockN=30;S.P[0].av=myAv||avOf({name:a});endShown=false;prevTowers=null;sel=null;closeOv();
+  openOv(`<div class="modal"><h2>Aynı telefonda</h2><p>2. oyuncunun adı:</p><input id="n2" maxlength="16" value="Beyza"><div class="btns"><button class="btn pri" data-a="localBegin">Başla</button></div></div>`);render()};
+window.localBegin=()=>{S.P[1].name=(($('n2')||{}).value||'Oyuncu 2').trim().slice(0,16)||'Oyuncu 2';S.P[1].av=avOf(S.P[1]);render();passScreen()};
+window.pickAv=v=>{myAv=v;try{localStorage.setItem('k12_av',v)}catch(e){};document.querySelectorAll('#avp button').forEach((b,k)=>b.classList.toggle('on',(k===0?'m':'f')===v))};
+function hashRoom(){const m=(location.hash||'').match(/^#oda-([A-Z0-9]{4})$/i);return m?m[1].toUpperCase():''}
+window.startScreen=()=>{
+  let last='';try{last=(localStorage.getItem('k12_room')||'').replace(/^K-/,'')}catch(e){};const hr=hashRoom();if(hr)last=hr;
+  openOv(`<div class="modal"><h2>Kule 12</h2><p>İki kişilik kart oyunu. Kulelere 1'den 12'ye kart diz, destesini ilk bitiren kazanır.</p>
+  <input id="nm" maxlength="16" placeholder="Adın" value="${esc(myName||'')}">
+  <div class="avpick" id="avp"><button class="${myAv==='m'?'on':''}" data-a="pickAv|m" aria-label="Erkek karakter"><svg viewBox="0 0 64 64"><use href="#av-m"/></svg></button><button class="${myAv==='f'?'on':''}" data-a="pickAv|f" aria-label="Kız karakter"><svg viewBox="0 0 64 64"><use href="#av-f"/></svg></button></div>
+  ${!hr&&last?`<div class="btns" style="margin-bottom:8px"><button class="btn pri" data-a="resumeRoom">Kaldığın oyuna dön (${esc(last)})</button></div>`:''}
+  <div class="btns"><button class="btn ${hr?'':'pri'}" data-a="createRoom">Online oda kur</button></div>
+  <div class="sep">ya da odaya katıl</div>
+  <input id="cd" maxlength="4" placeholder="ODA KODU" value="${esc(last)}" style="text-transform:uppercase;letter-spacing:4px">
+  <div class="btns"><button class="btn pri" data-a="joinRoom">Katıl</button></div>
+  <div class="sep">çevrimdışı</div>
+  <div class="btns"><button class="btn" data-a="startBot">Bilgisayara karşı</button><button class="btn" data-a="startLocal">Aynı telefonda</button></div></div>`);
+};
+
+/* ---------- tutorial ---------- */
+function tutSlides(){const C=(c,x)=>cardHTML(c,'',x||'');return[
+  ['Kule 12','İkiniz de kendi destenizi bitirmeye çalışıyorsunuz. Destesindeki <b>son kartı</b> ilk oynayan kazanır.',`${C(3)}${C(7)}${C(W)}${C(11)}`],
+  ['Kuleler','Masanın ortasında 4 ortak kule var. Her kule <b>1</b> ile başlar ve sırayla <b>12</b>\'ye kadar çıkar. 12 olunca kule temizlenir, yeniden 1\'den başlar.',`${C(1)}<span class="arrow">→</span>${C(2)}<span class="arrow">→</span>${C(3)}<span class="arrow">…</span>`],
+  ['Yıldız kart','<b>Yıldız</b> her sayının yerine geçer. Kulede sıradaki sayı neyse o olur.',`${C(5)}<span class="arrow">+</span>${C(W)}<span class="arrow">=</span>${C(6)}`],
+  ['Kartların yeri','Kulelere üç yerden kart koyarsın: <b>destenin üstündeki</b> açık kart, <b>elindeki</b> 5 kart ve 4 <b>atma yığınının</b> en üstteki kartları.',`${C(4,'can')}${C(9)}${C(2)}`],
+  ['Sıra sende','Kartlara dokun ya da sürükle. Gidebileceği kuleler parlar. İstediğin kadar kart koyabilirsin. Elin biterse hemen 5 yeni kart çekersin.',`${C(8,'sel')}<span class="arrow">→</span><div class="card back"><span class="n">?</span></div>`],
+  ['Turu bitirmek','Elindeki bir kartı kendi 4 atma yığınından birine bırakınca turun biter. İpucu: büyükten küçüğe dizersen sonra işine yarar.',`${C(9)}${C(8)}${C(7)}`],
+  ['Online','<b>Online oda kur</b>a bas, linki Beyza\'ya gönder. Sitedeki hesabınızla giriş yapıp aynı odada oynarsınız.',`<span class="code" style="margin:0">K7MP</span>`]]}
+window.showTutorial=()=>{const sl=tutSlides();
+  openOv(`<div class="modal tut"><div class="tslides" id="tsl">${sl.map(([h,p,v])=>`<div class="tslide"><h2>${h}</h2><div class="tvis">${v}</div><p>${p}</p></div>`).join('')}</div>
+  <div class="dots" id="tdots">${sl.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
+  <div class="tnav"><button class="btn" data-a="tutSkip" id="tprev">Atla</button><button class="btn pri" data-a="tutNext" id="tnext">İleri</button></div></div>`);
+  const box=$('tsl');const upd=()=>{const i=Math.round(box.scrollLeft/box.clientWidth),n=sl.length;[...$('tdots').children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    $('tprev').textContent=i?'Geri':'Atla';$('tprev').dataset.a=i?'tutPrev':'tutSkip';$('tnext').textContent=i===n-1?'Oyuna başla':'İleri';$('tnext').dataset.a=i===n-1?'tutSkip':'tutNext'};
+  box.addEventListener('scroll',()=>{clearTimeout(box._t);box._t=setTimeout(upd,60)})};
+const tutGo=d=>{const b=$('tsl');if(!b)return;const i=Math.round(b.scrollLeft/b.clientWidth)+d;b.scrollTo({left:i*b.clientWidth,behavior:reduceM()?'auto':'smooth'})};
+window.tutNext=()=>tutGo(1);window.tutPrev=()=>tutGo(-1);
+window.tutSkip=()=>{try{localStorage.setItem('k12_tut','1')}catch(e){};if(started)closeOv();else startScreen()};
+
+/* ---------- events ---------- */
+window.bgClose=()=>{};
+document.addEventListener('click',e=>{
+  if(window.__dragged&&Date.now()-window.__dragged<300)return;
+  const el=e.target.closest('[data-a]');if(!el||el.disabled)return;
+  const [fn,...args]=el.dataset.a.split('|');
+  if(fn==='bgClose'){if(e.target===el)closeOv();return}
+  const f=window[fn];if(typeof f!=='function')return;e.stopPropagation();f(...args);
+});
+document.addEventListener('keydown',e=>{
+  if((e.target.closest&&e.target.closest('input'))||e.metaKey||e.ctrlKey||e.altKey)return;
+  const ov=!!$('ov').firstElementChild;
+  if($('tsl')){if(e.key==='ArrowRight')tutNext();if(e.key==='ArrowLeft')tutPrev()}
+  if(e.key==='Escape'){if(ov&&!$('tsl'))closeOv();else if(sel)clearSel();return}
+  if(ov)return;const k=e.key.toLowerCase();
+  if(k==='m'){toggleSound();return}
+  if(!myTurn())return;
+  if('12345'.includes(k)&&k.length===1){const h=+k-1;if(S.P[S.cur].hand[h]!==undefined)pickSrc('h',h);return}
+  if(k==='d'){pickSrc('s');return}
+});
+
+/* ---------- boot ---------- */
+S=freshState('Oyuncu 1','Oyuncu 2');S.status='wait';mode='local';render();try{$('sndb').textContent=muted?'🔇':'🔊'}catch(e){}
+try{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Inter:wght@500;700;800&display=swap';document.head.appendChild(l)}catch(e){}
+{let seen=null;try{seen=localStorage.getItem('k12_tut')}catch(e){};if(seen||hashRoom())startScreen();else showTutorial()}
+}
+</script>
+</body>
+</html>
