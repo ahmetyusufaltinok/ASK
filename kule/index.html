@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
-<title>Kule 12</title>
+<title>Beyza Bo</title>
 <link rel="icon" type="image/png" href="../favicon.png">
 <style>
 /* VOICE: warm game night for two, playful but tidy
@@ -52,7 +52,7 @@ body{font:500 14px/1.4 Inter,system-ui,sans-serif;color:var(--ink);min-height:10
 @media(max-width:560px){.lb{display:none}.top .btn.sm{width:40px;padding:0;font-size:17px}.logo{font-size:18px}}
 </style>
 <div class="wrap" id="wrap">
-<div class="top"><div class="logo"><a href="../" title="Siteye dön">Kule <b>12</b></a></div>
+<div class="top"><div class="logo"><a href="../" title="Siteye dön">Beyza <b>Bo</b></a></div>
  <div class="tbar"><div class="status" id="status"></div>
   <button class="btn sm ico" data-a="toggleSound" id="sndb" aria-label="Ses">🔊</button>
   <button class="btn sm" data-a="toggleHist" id="hbtn">📜<span class="lb"> Geçmiş</span></button>
@@ -629,7 +629,7 @@ window.pickAv=v=>{myAv=v;try{localStorage.setItem('k12_av',v)}catch(e){};documen
 function hashRoom(){const m=(location.hash||'').match(/^#oda-([A-Z0-9]{4})$/i);return m?m[1].toUpperCase():''}
 window.startScreen=()=>{
   let last='';try{last=(localStorage.getItem('k12_room')||'').replace(/^K-/,'')}catch(e){};const hr=hashRoom();if(hr)last=hr;
-  openOv(`<div class="modal"><h2>Kule 12</h2><p>İki kişilik kart oyunu. Kulelere 1'den 12'ye kart diz, destesini ilk bitiren kazanır.</p>
+  openOv(`<div class="modal"><h2>Beyza Bo</h2><p>İki kişilik kart oyunu. Kulelere 1'den 12'ye kart diz, destesini ilk bitiren kazanır.</p>
   <input id="nm" maxlength="16" placeholder="Adın" value="${esc(myName||'')}">
   <div class="avpick" id="avp"><button class="${myAv==='m'?'on':''}" data-a="pickAv|m" aria-label="Erkek karakter"><svg viewBox="0 0 64 64"><use href="#av-m"/></svg></button><button class="${myAv==='f'?'on':''}" data-a="pickAv|f" aria-label="Kız karakter"><svg viewBox="0 0 64 64"><use href="#av-f"/></svg></button></div>
   ${!hr&&last?`<div class="btns" style="margin-bottom:8px"><button class="btn pri" data-a="resumeRoom">Kaldığın oyuna dön (${esc(last)})</button></div>`:''}
@@ -643,7 +643,7 @@ window.startScreen=()=>{
 
 /* ---------- tutorial ---------- */
 function tutSlides(){const C=(c,x)=>cardHTML(c,'',x||'');return[
-  ['Kule 12','İkiniz de kendi destenizi bitirmeye çalışıyorsunuz. Destesindeki <b>son kartı</b> ilk oynayan kazanır.',`${C(3)}${C(7)}${C(W)}${C(11)}`],
+  ['Beyza Bo','İkiniz de kendi destenizi bitirmeye çalışıyorsunuz. Destesindeki <b>son kartı</b> ilk oynayan kazanır.',`${C(3)}${C(7)}${C(W)}${C(11)}`],
   ['Kuleler','Masanın ortasında 4 ortak kule var. Her kule <b>1</b> ile başlar ve sırayla <b>12</b>\'ye kadar çıkar. 12 olunca kule temizlenir, yeniden 1\'den başlar.',`${C(1)}<span class="arrow">→</span>${C(2)}<span class="arrow">→</span>${C(3)}<span class="arrow">…</span>`],
   ['Yıldız kart','<b>Yıldız</b> her sayının yerine geçer. Kulede sıradaki sayı neyse o olur.',`${C(5)}<span class="arrow">+</span>${C(W)}<span class="arrow">=</span>${C(6)}`],
   ['Kartların yeri','Kulelere üç yerden kart koyarsın: <b>destenin üstündeki</b> açık kart, <b>elindeki</b> 5 kart ve 4 <b>atma yığınının</b> en üstteki kartları.',`${C(4,'can')}${C(9)}${C(2)}`],
