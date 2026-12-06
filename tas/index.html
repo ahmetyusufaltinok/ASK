@@ -668,20 +668,31 @@ function showLogin(){
     if(r.error){$('lgM').textContent=/invalid|credential/i.test(r.error.message||'')?'E-posta ya da şifre yanlış.':'Olmadı, tekrar dene.';return}
     await afterLogin(r.data.user);startScreen();});
 }
+
+const SHARED='BIZ';
+async function sharedState(){try{const d=dataOf(await db.doc('games/'+SHARED).get());return d&&d.s?JSON.parse(d.s):null}catch(e){return null}}
+window.playUs=async()=>{started=true;if(!await ready())return;const st=await sharedState();
+  if(st&&st.P&&(st.P.some(p=>p.uid===myId)||!st.P[1].uid)){await joinRoom(SHARED);return}await createRoom(SHARED)};
+window.newShared=()=>openOv(`<div class="modal"><h2>Yeni oyun?</h2><p>Ortak oyununuz sıfırlanıp yeni oyun başlar. Diğeriniz açınca katılır.</p><div class="btns"><button class="btn pri" data-a="newSharedGo">Evet, yeni oyun</button><button class="btn" data-a="startScreen">Vazgeç</button></div></div>`);
+window.newSharedGo=async()=>{started=true;if(!await ready())return;await createRoom(SHARED)};
+async function autoUs(){await Promise.race([capsP,new Promise(r=>setTimeout(r,7000))]);if(!(db&&myId)||started||$('tsl'))return;
+  const st=await sharedState();if(!st||!st.P||started||$('tsl'))return;
+  if(st.P.some(p=>p.uid===myId)||(!st.P[1].uid&&st.status==='wait')){started=true;await joinRoom(SHARED)}}
 window.createRoomRetry=()=>startScreen();
-window.createRoom=async()=>{started=true;
-  const name=($('nm').value||'').trim().slice(0,16)||'Oyuncu 1';
+window.createRoom=async(fixed)=>{started=true;
+  const name=((($('nm')||{}).value||myName||'')).trim().slice(0,16)||'Oyuncu 1';
   if(!await ready())return;
-  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const code=Array.from({length:4},()=>A[rnd(A.length)]).join('');
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const code=typeof fixed==='string'&&fixed?fixed:Array.from({length:4},()=>A[rnd(A.length)]).join('');
   mode='online';S=freshState(name,'');S.P[0].uid=myId;S.P[0].av=myAv||avOf({name});prevSlots=null;S.status='wait';S.code=code;endShown=false;
   listen(code);save();render();
+  if(typeof fixed==='string'&&fixed){openOv(`<div class="modal"><h2>Oyun hazır 💌</h2><p>Diğeriniz bu oyunu açınca otomatik katılır ve başlarsınız. Bu ekranı kapatabilirsin, kaldığın yerden devam eder.</p><div class="btns"><button class="btn pri" data-a="closeOv">Tamam</button></div></div>`);return}
   openOv(`<div class="modal"><h2>Oda hazır</h2><p>Bu kodu rakibine gönder:</p><div class="code">${code}</div>
   <div class="btns"><button class="btn pri" id="invb" data-a="copyInvite|${code}">Davet linkini kopyala</button><button class="btn" data-a="copyCode|${code}">Kodu kopyala</button></div><p style="margin-top:12px">Linki Beyza'ya gönder, tıklayınca direkt odaya gelir. Rakip katılınca oyun kendiliğinden başlar.</p></div>`);
 };
 window.copyCode=c=>{try{navigator.clipboard.writeText(c).then(()=>msg('Kod kopyalandı'),()=>{})}catch(e){}};
-window.joinRoom=async()=>{started=true;
-  const name=($('nm').value||'').trim().slice(0,16)||'Oyuncu 2';
-  const code=($('cd').value||'').trim().toUpperCase();
+window.joinRoom=async(fixed)=>{started=true;
+  const name=((($('nm')||{}).value||myName||'')).trim().slice(0,16)||'Oyuncu 2';
+  const code=(typeof fixed==='string'&&fixed?fixed:(($('cd')||{}).value||'')).trim().toUpperCase();
   if(code.length!==4)return msg('4 haneli oda kodunu gir.');
   if(!await ready())return;
   const r=db.doc('games/'+code);let d;
@@ -810,11 +821,7 @@ window.startScreen=()=>{
   openOv(`<div class="modal"><h2>Taş Loncası</h2><p>İki kişilik taş ticareti oyunu. Taş topla, kart al, ustaları yanına çek, 15 puana ilk sen ulaş.</p>
   <input id="nm" maxlength="16" placeholder="Adın" value="${esc(myName||'')}">
   <div class="avpick" id="avp"><button class="${myAv==='m'?'on':''}" data-a="pickAv|m" aria-label="Erkek karakter"><svg viewBox="0 0 64 64"><use href="#av-m"/></svg></button><button class="${myAv==='f'?'on':''}" data-a="pickAv|f" aria-label="Kız karakter"><svg viewBox="0 0 64 64"><use href="#av-f"/></svg></button></div>
-  ${!hr&&last?`<div class="btns" style="margin-bottom:8px"><button class="btn pri" data-a="resumeRoom">Kaldığın oyuna dön (${esc(last)})</button></div>`:''}
-  <div class="btns"><button class="btn ${hr?'':'pri'}" data-a="createRoom">Online oda kur</button></div>
-  <div class="sep">ya da odaya katıl</div>
-  <input id="cd" maxlength="4" placeholder="ODA KODU" value="${esc(last)}" style="text-transform:uppercase;letter-spacing:4px">
-  <div class="btns"><button class="btn pri" data-a="joinRoom">Katıl</button></div>
+  <div class="btns"><button class="btn pri" data-a="playUs">💞 İkimiz oynayalım</button></div><p style="font-size:12.5px;margin:8px 0 0;opacity:.85">Açık oyununuz varsa kaldığınız yerden devam eder; yoksa yeni oyun açılır, diğeriniz girince başlar.</p><div class="btns" style="margin-top:8px"><button class="btn sm" data-a="newShared">🔄 Yeni oyun başlat</button></div>
   <div class="sep">çevrimdışı</div>
   <div class="btns"><button class="btn" data-a="startBot">Bilgisayara karşı</button><button class="btn" data-a="startLocal">Aynı telefonda</button><button class="btn" data-a="showRules">Kurallar</button></div></div>`);
   if(hr){setTimeout(()=>{const c=$('cd');if(c){c.scrollIntoView({block:'center'});c.style.outline='2px solid #e2b350'}},50)}
@@ -917,7 +924,7 @@ window.showTutorial=()=>{
 };
 const tutGo=d=>{const b=$('tsl');if(!b)return;const i=Math.round(b.scrollLeft/b.clientWidth)+d;b.scrollTo({left:i*b.clientWidth,behavior:reduceM()?'auto':'smooth'})};
 window.tutNext=()=>tutGo(1);window.tutPrev=()=>tutGo(-1);
-window.tutSkip=()=>{try{localStorage.setItem('tl_tut','1')}catch(e){};if(started)closeOv();else startScreen()};
+window.tutSkip=()=>{try{localStorage.setItem('tl_tut','1')}catch(e){};if(started)closeOv();else{startScreen();autoUs()}};
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(!b||b.disabled||reduceM())return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2;
   const sp=document.createElement('span');sp.className='rip';sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)});
 document.addEventListener('keydown',e=>{
@@ -937,7 +944,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keydown',e=>{if(!$('tsl'))return;if(e.key==='ArrowRight')tutNext();if(e.key==='ArrowLeft')tutPrev()});
 window.showRules=()=>showTutorial();
 S=freshState('Oyuncu 1','Oyuncu 2');mode='local';S.status='wait';render();try{$('sndb').textContent=muted?'🔇':'🔊'}catch(e){}
-{let seen=null;try{seen=localStorage.getItem('tl_tut')}catch(e){};if(seen)startScreen();else showTutorial();}
+{let seen=null;try{seen=localStorage.getItem('tl_tut')}catch(e){};if(seen)startScreen();else showTutorial();autoUs();}
 
 }
 </script>
