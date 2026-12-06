@@ -576,7 +576,7 @@ window.createRoom=async(fixed)=>{started=true;const name=((($('nm')||{}).value||
   <div class="btns"><button class="btn pri" id="invb" data-a="copyInvite|${code}">Davet linkini kopyala</button></div><p style="margin-top:12px">Rakip katılınca ikiniz de gücünüzü seçersiniz.</p></div>`)};
 window.copyInvite=c=>{const link=location.origin+location.pathname+'#oda-'+c;try{navigator.clipboard.writeText(link).then(()=>{const b=$('invb');if(b)b.textContent='Link kopyalandı ✓'},()=>{})}catch(e){}};
 window.joinRoom=async(fixed)=>{started=true;const name=((($('nm')||{}).value||myName||'')).trim().slice(0,16)||'Oyuncu 2';const code=(typeof fixed==='string'&&fixed?fixed:(($('cd')||{}).value||'')).trim().toUpperCase();
-  if(code.length!==4)return;
+  if(!fixed&&code.length!==4)return;
   if(!await ready())return;
   const r=gameRef(roomKey(code));let d=null;for(let t=0;t<3&&!(d&&d.s);t++){try{d=await r.get()}catch(e){}if(!(d&&d.s))await new Promise(z=>setTimeout(z,900))}
   if(!d||!d.s||d.s.game!=='kuleustasi'){let other='';for(const [p,n] of [['','Taş Loncası'],['K-','Beyza Bo'],['U-','Unos'],['A-','Amiral Battı'],['K2-','Kule Ustası']]){if(p+code===roomKey(code))continue;try{const x=await gameRef(p+code).get();if(x&&x.s){other=n;break}}catch(e){}}
