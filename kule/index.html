@@ -429,7 +429,12 @@ function animHand(me){
   if(prevStock&&prevStock.seat===me&&prevStock.key!==key)document.querySelector('#me [data-src="s"]')?.classList.add('flip');
   prevStock={seat:me,key};
 }
+let _outJ=0;function outsider(){if(!(mode==='online'&&S&&myId&&S.P&&!S.P.some(p=>p.uid===myId)))return false;
+  if(!S.P[1].uid&&S.status==='wait'){if(!_outJ){_outJ=1;setTimeout(()=>{joinRoom(S.code).finally(()=>{_outJ=0})},0)}return true}
+  if(!document.getElementById('outsd'))openOv('<div id="outsd" style="text-align:center"><h2>Bu oyunda değilsin 🙈</h2><p>Bu masada iki oyuncu zaten oturuyor ('+S.P.map(p=>p.name).join(' & ')+'). Kendi hesabınla yeni bir ortak oyun başlatabilirsin.</p><button class="btn" data-a="newSharedGo">🔄 Yeni oyun başlat</button></div>');
+  return true}
 function render(){
+  if(outsider())return;
   if(!S)return;
   let me=mySeat();if(me<0)me=0;const op=1-me;
   $('opp').innerHTML=oppHTML(op);$('me').innerHTML=meHTML(me);
@@ -608,7 +613,7 @@ window.createRoom=async(fixed)=>{started=true;const name=((($('nm')||{}).value||
 };
 window.copyInvite=c=>{const link=location.origin+location.pathname+'#oda-'+c;try{navigator.clipboard.writeText(link).then(()=>{const b=$('invb');if(b)b.textContent='Link kopyalandı ✓'},()=>{})}catch(e){}};
 window.joinRoom=async(fixed)=>{started=true;const name=((($('nm')||{}).value||myName||'')).trim().slice(0,16)||'Oyuncu 2';const code=(typeof fixed==='string'&&fixed?fixed:(($('cd')||{}).value||'')).trim().toUpperCase();
-  if(code.length!==4)return msg('4 haneli oda kodunu gir.');
+  if(!fixed&&code.length!==4)return msg('4 haneli oda kodunu gir.');
   if(!await ready())return;
   const r=gameRef(roomKey(code));let d=null;try{d=await r.get()}catch(e){}
   if(!d||!d.s||d.s.game!=='kule'){openOv(`<div class="modal"><h2>Oda bulunamadı</h2><p>Kodu kontrol et.</p><div class="btns"><button class="btn" data-a="startScreen">Geri</button></div></div>`);return}
