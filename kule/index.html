@@ -140,6 +140,27 @@ body{font:500 14px/1.4 Inter,system-ui,sans-serif;color:var(--ink);min-height:10
 .bigpop{position:fixed;z-index:47;pointer-events:none;font:700 46px Fredoka,Inter;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 24px var(--gold)}
 .slot.land{animation:land .45s ease-out}
 @keyframes land{0%{box-shadow:0 0 0 0 rgba(255,210,94,.8)}100%{box-shadow:0 0 0 18px rgba(255,210,94,0)}}
+/* card art from the user's own generated sheet */
+.card{background:var(--face) center/100% 100% no-repeat!important;border:0!important;border-radius:10%/7%!important;box-shadow:0 5px 0 rgba(0,0,0,.28),0 8px 16px rgba(0,0,0,.38)}
+.card::before,.card .dot{display:none!important}
+.r1{--face:url(img/face-r1.webp);--cc:#1fae93;--cd:#0b5a4d}.r2{--face:url(img/face-r2.webp);--cc:#f39a1c;--cd:#9a4a00}
+.r3{--face:url(img/face-r3.webp);--cc:#ef506e;--cd:#9c1d38}.r4{--face:url(img/face-r4.webp);--cc:#7556ea;--cd:#35209a}
+.card .n{font:700 clamp(28px,7vw,50px)/1 Fredoka,Inter,sans-serif!important;color:var(--cc)!important;-webkit-text-stroke:.07em var(--cd);paint-order:stroke fill;
+ text-shadow:0 .06em 0 var(--cd),0 .12em .2em rgba(0,0,0,.18)!important;letter-spacing:-.02em}
+.card .tl1,.card .br1{font:700 clamp(10px,2.4vw,15px)/1 Fredoka,Inter!important;color:var(--cd)!important}
+.card .tl1{left:19%!important;top:12%!important}.card .br1{right:19%!important;bottom:12%!important}
+.card.wild{--face:url(img/wild.webp)}
+.card.wild .n{display:none!important}
+.card.wild .tl1,.card.wild .br1{color:#ffd25e!important;background:rgba(20,8,40,.7);border-radius:6px;padding:2px 4px}
+.card.back{--face:url(img/back.webp)}
+.card.back .n{-webkit-text-stroke:0;color:#fff!important;font-size:clamp(13px,3vw,18px)!important;text-shadow:none!important}
+.card.back .n{inset:auto 0 8% 0!important;height:auto}
+.card.back .n::before{content:"";}
+.card.back .n{display:flex!important;justify-content:center}
+.card.back .n{background:none}
+.table{background:url(img/table.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:0 14px 28px rgba(0,0,0,.45)!important;padding:5.5% 5% 4.5%!important}
+.table::before{display:none!important}
+.tl{text-shadow:0 2px 6px rgba(0,0,0,.6)}
 .card.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.95;transform:rotate(-6deg) scale(1.06);box-shadow:0 18px 30px rgba(0,0,0,.55)}
 .stock .card{box-shadow:0 0 0 3px rgba(255,210,94,.25),3px 3px 0 #2a1240,6px 6px 0 rgba(255,210,94,.35),0 10px 16px rgba(0,0,0,.4)}
 .msg{text-align:center;font-size:13.5px;color:#f1e3c0;min-height:20px;margin:2px 0 8px}
@@ -294,7 +315,7 @@ const myTurn=()=>S&&!S.over&&S.status==='play'&&(mode==='local'||(mode==='bot'&&
 const rng=c=>c===W?'wild':'r'+Math.ceil(c/3);
 function cardHTML(c,attrs='',extra=''){
   if(c===undefined)return '';
-  if(c===W)return `<div class="card wild ${extra}" ${attrs}><span class="tl1">★</span><span class="n"><svg viewBox="0 0 24 24"><use href="#star"/></svg></span><span class="br1">★</span></div>`;
+  if(c===W)return `<div class="card wild ${extra}" ${attrs}><span class="n"><svg viewBox="0 0 24 24"><use href="#star"/></svg></span></div>`;
   return `<div class="card ${rng(c)} ${extra}" ${attrs}><span class="dot"></span><span class="tl1">${c}</span><span class="n">${c}</span><span class="br1">${c}</span></div>`;
 }
 const back=(t='')=>`<div class="card back"><span class="n">${t}</span></div>`;
