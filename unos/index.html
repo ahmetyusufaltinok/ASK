@@ -477,6 +477,125 @@ function actionsHTML(me){
   if(!mine)return `<div class="actions">${ca}${unos}</div><div class="wait">${esc(S.P[S.cur].name)} ${mode==='bot'?'düşünüyor… 🤔':'oynuyor…'}</div>`;
   return `<div class="actions">${S.drawn>-1?'<button class="btn pri" data-a="passTurn">Pas geç</button>':`<button class="btn ${p.hand.some((_,k)=>canPlayIdx(S,me,k))?'':'pri'}" data-a="drawCard">${S.pending?`🃏 +${S.pending} kart çek`:'🃏 Kart çek'}</button>`}
    <button class="btn" data-a="showHint">💡 İpucu</button>${ca}${unos}</div>`}
+const VXG='unos';
+/* ---------- telsiz: bas konuş ---------- */
+const VX={ch:null,key:'',rec:null,parts:[],t0:0,tick:null,stopAt:null,want:false,busy:false,stream:null,last:null,lastP:null,au:null,unlocked:false};
+const VXMAX=15000;
+(function vxInit(){
+  const st=document.createElement('style');st.textContent=`
+#vxb{position:fixed;z-index:9000;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.55);
+ background:radial-gradient(circle at 35% 30%,#ff9ac4,#e8407f 60%,#a3164f);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;
+ box-shadow:0 8px 24px rgba(232,64,127,.45),inset 0 -3px 8px rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:transform .15s}
+#vxb:active{transform:scale(.94)}
+#vxb .vxr{position:absolute;inset:-6px;border-radius:50%;pointer-events:none}
+#vxb.rec{background:radial-gradient(circle at 35% 30%,#ff8a8a,#e5252a 60%,#8f0d10);animation:vxpulse 1s ease-in-out infinite}
+#vxb.rec .vxr{background:conic-gradient(#fff var(--p,0%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 31px,#000 32px);mask:radial-gradient(circle,transparent 31px,#000 32px)}
+@keyframes vxpulse{50%{box-shadow:0 0 0 14px rgba(229,37,42,.18),0 8px 24px rgba(229,37,42,.5)}}
+#vxl{position:fixed;z-index:9000;left:80px;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);background:rgba(20,10,30,.88);color:#fff;font:600 13px/1 system-ui,sans-serif;
+ padding:8px 12px;border-radius:999px;pointer-events:none;opacity:0;transform:translateX(-6px);transition:.2s;white-space:nowrap}
+#vxl.on{opacity:1;transform:none}
+#vxq{position:fixed;z-index:9000;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.5);
+ background:#2b1f4a;color:#fff;font-size:18px;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#vxq.on{display:flex;animation:vxin .3s ease-out}
+#vxm{position:fixed;z-index:9001;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);
+ display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;background:linear-gradient(135deg,#ff5f9e,#8b5cf6);color:#fff;
+ font:700 14px/1.1 system-ui,sans-serif;box-shadow:0 10px 30px rgba(139,92,246,.45);cursor:pointer;max-width:92vw}
+#vxm.on{transform:translate(-50%,0)}
+#vxm svg.vxa{width:40px;height:40px;border-radius:50%;background:#fff;flex:none}
+#vxm.play svg.vxa{animation:vxwob .35s ease-in-out infinite alternate}
+#vxm .vxw{display:flex;gap:3px;align-items:center;height:22px}
+#vxm .vxw i{width:4px;height:6px;border-radius:2px;background:#fff;opacity:.9}
+#vxm.play .vxw i{animation:vxbar .6s ease-in-out infinite}
+#vxm .vxw i:nth-child(2){animation-delay:.1s}#vxm .vxw i:nth-child(3){animation-delay:.2s}#vxm .vxw i:nth-child(4){animation-delay:.3s}#vxm .vxw i:nth-child(5){animation-delay:.15s}
+#vxm small{display:block;font-weight:500;opacity:.85;font-size:11px;margin-top:2px}
+@keyframes vxbar{0%,100%{height:5px}50%{height:22px}}
+@keyframes vxwob{from{transform:rotate(-7deg) scale(1)}to{transform:rotate(7deg) scale(1.08)}}
+@keyframes vxin{from{transform:scale(.3);opacity:0}}
+@media (max-width:899px){html.vxpad body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 86px)!important}}
+@media (min-width:900px){#vxb{left:22px;bottom:22px}#vxl{left:90px;bottom:36px}#vxq{left:30px;right:auto;bottom:88px}}
+@media (prefers-reduced-motion:reduce){#vxb.rec,#vxm.play svg.vxa,#vxm.play .vxw i{animation:none}}`;
+  document.head.appendChild(st);
+  const b=document.createElement('div');b.id='vxb';b.style.display='none';b.setAttribute('role','button');b.setAttribute('aria-label','Bas konuş');b.title='Bas konuş (V tuşu)';
+  b.innerHTML='<span class="vxr"></span>🎙️';document.body.appendChild(b);
+  const l=document.createElement('div');l.id='vxl';document.body.appendChild(l);
+  const q=document.createElement('div');q.id='vxq';q.title='Son sesi tekrar dinle';q.textContent='🔁';document.body.appendChild(q);
+  const m=document.createElement('div');m.id='vxm';document.body.appendChild(m);
+  const down=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}vxStart()};
+  const up=e=>{e.preventDefault();vxStop()};
+  b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  q.addEventListener('click',()=>{if(VX.last)vxPlay(VX.last,VX.lastP)});
+  m.addEventListener('click',()=>{if(VX.last)vxPlay(VX.last,VX.lastP)});
+  const typing=t=>t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable);
+  addEventListener('keydown',e=>{if((e.key==='v'||e.key==='V')&&!e.repeat&&!typing(e.target)&&b.style.display!=='none'){e.preventDefault();e.stopImmediatePropagation();vxStart()}},true);
+  addEventListener('keyup',e=>{if(e.key==='v'||e.key==='V'){if(VX.want||VX.rec)vxStop()}},true);
+  const unlock=()=>{if(VX.unlocked)return;VX.unlocked=true;VX.au=new Audio();VX.au.playsInline=true;
+    VX.au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';VX.au.play().catch(()=>{})};
+  addEventListener('pointerdown',unlock,{capture:true,passive:true});addEventListener('keydown',unlock,{capture:true});
+  setInterval(vxEnsure,1000);
+})();
+function vxLbl(t,ms){const l=document.getElementById('vxl');l.textContent=t;l.classList.add('on');clearTimeout(vxLbl.t);if(ms)vxLbl.t=setTimeout(()=>l.classList.remove('on'),ms)}
+function vxEnsure(){
+  const ok=mode==='online'&&S&&S.code&&sb&&myId&&S.P&&S.P.some(p=>p.uid===myId)&&S.P.every(p=>p.uid);
+  const b=document.getElementById('vxb');if(b)b.style.display=ok?'flex':'none';const de=document.documentElement;if(!ok)de.classList.remove('vxpad');else if(!de.classList.contains('vxpad')&&de.scrollHeight>innerHeight+4)de.classList.add('vxpad');
+  if(!ok){if(VX.rec)vxStop(true);return}
+  const key='vox-'+VXG+'-'+S.code;if(VX.key===key&&VX.ch)return;
+  if(VX.ch)try{sb.removeChannel(VX.ch)}catch(e){}
+  VX.key=key;VX.ch=sb.channel(key,{config:{broadcast:{self:false}}}).on('broadcast',{event:'v'},m=>vxGot(m.payload)).subscribe();
+}
+function vxMime(){const c=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'];
+  if(!window.MediaRecorder)return null;for(const t of c)try{if(MediaRecorder.isTypeSupported(t))return t}catch(e){}return ''}
+async function vxStart(){
+  if(VX.busy||VX.rec)return;VX.want=true;
+  const mt=vxMime();if(mt===null){vxLbl('Bu tarayıcı ses kaydını desteklemiyor 😕',2500);return}
+  VX.busy=true;
+  try{VX.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){VX.busy=false;VX.want=false;vxLbl('Mikrofon izni gerekli 🎙️',2800);return}
+  VX.busy=false;
+  if(!VX.want){vxKill();return}
+  try{VX.rec=new MediaRecorder(VX.stream,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000})}catch(e){VX.rec=new MediaRecorder(VX.stream)}
+  VX.parts=[];VX.rec.ondataavailable=e=>{if(e.data&&e.data.size)VX.parts.push(e.data)};
+  VX.rec.onstop=vxDone;VX.rec.start();VX.t0=Date.now();
+  const b=document.getElementById('vxb');b.classList.add('rec');try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+  VX.tick=setInterval(()=>{const el=Date.now()-VX.t0;b.style.setProperty('--p',Math.min(100,el/VXMAX*100)+'%');
+    vxLbl('🔴 Konuşuyorsun… '+Math.max(0,Math.ceil((VXMAX-el)/1000))+' sn');if(el>=VXMAX)vxStop()},100);
+}
+function vxKill(){if(VX.stream){VX.stream.getTracks().forEach(t=>t.stop());VX.stream=null}}
+function vxStop(cancel){VX.want=false;if(!VX.rec)return;clearInterval(VX.tick);
+  const b=document.getElementById('vxb');b.classList.remove('rec');b.style.setProperty('--p','0%');
+  vxLbl(cancel?'':'⏳ Hazırlanıyor…',cancel?1:0);VX.cancel=!!cancel;try{VX.rec.state!=='inactive'&&VX.rec.stop()}catch(e){vxDone()}}
+async function vxDone(){
+  const rec=VX.rec;VX.rec=null;vxKill();const dur=Date.now()-VX.t0;
+  if(VX.cancel){VX.cancel=false;return}
+  if(dur<450){vxLbl('Çok kısa — basılı tutup konuş 🙂',2000);return}
+  const blob=new Blob(VX.parts,{type:(rec&&rec.mimeType)||'audio/webm'});VX.parts=[];
+  const a=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=()=>r('');f.readAsDataURL(blob)});
+  if(!a){vxLbl('Ses gönderilemedi 😕',2200);return}
+  if(a.length>230000){vxLbl('Ses çok uzun oldu, daha kısa dene',2500);return}
+  if(!VX.ch){vxLbl('Bağlantı yok, tekrar dene',2200);return}
+  vxLbl('📨 Gönderiliyor…');
+  try{const r=await VX.ch.send({type:'broadcast',event:'v',payload:{u:myId,m:blob.type,a,d:dur,id:Date.now()}});
+    vxLbl(r==='ok'||r===undefined?'✓ Gönderildi':'Gönderilemedi, tekrar dene',1800)}catch(e){vxLbl('Gönderilemedi, tekrar dene',2200)}
+}
+function vxGot(p){
+  if(!p||!p.a||p.u===myId)return;
+  try{const bin=atob(p.a),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([u8],{type:p.m||'audio/webm'}));
+    if(VX.last)try{URL.revokeObjectURL(VX.last)}catch(e){}
+    VX.last=url;const seat=S&&S.P?S.P.findIndex(x=>x.uid===p.u):-1;VX.lastP=seat>-1?S.P[seat]:{name:'Rakip'};
+    document.getElementById('vxq').classList.add('on');vxPlay(url,VX.lastP)}catch(e){}
+}
+function vxShow(pl,txt,sub,play){const m=document.getElementById('vxm');
+  m.innerHTML=`<svg class="vxa" viewBox="0 0 64 64"><use href="#av-${avOf(pl||{})}"/></svg><div><div>${txt}</div><small>${sub}</small></div><div class="vxw"><i></i><i></i><i></i><i></i><i></i></div>`;
+  m.classList.add('on');m.classList.toggle('play',!!play);clearTimeout(vxShow.t)}
+function vxHide(ms){clearTimeout(vxShow.t);vxShow.t=setTimeout(()=>{const m=document.getElementById('vxm');m.classList.remove('on','play')},ms)}
+function vxPlay(url,pl){
+  const nm=esc((pl&&pl.name)||'Rakip');
+  const au=VX.au||(VX.au=new Audio());au.playsInline=true;au.src=url;
+  au.onended=()=>{vxShow(pl,'🔊 '+nm,'Tekrar dinlemek için dokun',false);vxHide(4000)};
+  au.play().then(()=>{vxShow(pl,'🔊 '+nm+' konuşuyor',"Telsiz",true)}).catch(()=>{vxShow(pl,'▶️ '+nm+' sesli mesaj gönderdi','Dinlemek için dokun',false);vxHide(15000)});
+}
+
 let _outJ=0;function outsider(){if(!(mode==='online'&&S&&myId&&S.P&&!S.P.some(p=>p.uid===myId)))return false;
   if(!S.P[1].uid&&S.status==='wait'){if(!_outJ){_outJ=1;setTimeout(()=>{joinRoom(S.code).finally(()=>{_outJ=0})},0)}return true}
   if(!document.getElementById('outsd'))openOv('<div id="outsd" style="text-align:center"><h2>Bu oyunda değilsin 🙈</h2><p>Bu masada iki oyuncu zaten oturuyor ('+S.P.map(p=>p.name).join(' & ')+'). Kendi hesabınla yeni bir ortak oyun başlatabilirsin.</p><button class="btn" data-a="newSharedGo">🔄 Yeni oyun başlat</button></div>');
