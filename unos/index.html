@@ -661,21 +661,31 @@ function listen(code){
   try{localStorage.setItem('un_room',code)}catch(e){}
   try{history.replaceState(null,'','#oda-'+code.replace(/^U-/,''))}catch(e){}}
 const roomKey=c=>'U-'+c;
+const SHARED='BIZ';
+window.playUs=async()=>{started=true;if(!await ready())return;let d=null;try{d=await gameRef(roomKey(SHARED)).get()}catch(e){}
+  const st=d&&d.s;if(st&&st.game==='unos'&&st.P&&(st.P.some(p=>p.uid===myId)||!st.P[1].uid)){await joinRoom(SHARED);return}await createRoom(SHARED)};
+window.newShared=()=>openOv(`<div class="modal"><h2>Yeni oyun?</h2><p>Ortak oyununuz sıfırlanıp yeni oyun başlar. Diğeriniz açınca katılır.</p><div class="btns"><button class="btn pri" data-a="newSharedGo">Evet, yeni oyun</button><button class="btn" data-a="startScreen">Vazgeç</button></div></div>`);
+window.newSharedGo=async()=>{started=true;if(!await ready())return;await createRoom(SHARED)};
+async function autoUs(){await Promise.race([sbP,new Promise(r=>setTimeout(r,7000))]);if(!(db&&myId)||started||$('tsl'))return;
+  try{const d=await gameRef(roomKey(SHARED)).get();const st=d&&d.s;if(!st||st.game!=='unos'||!st.P||started||$('tsl'))return;
+    if(st.P.some(p=>p.uid===myId)||(!st.P[1].uid&&st.status==='wait')){started=true;await joinRoom(SHARED)}}catch(e){}}
+
 const gid=()=>Math.random().toString(36).slice(2,9);
 function newGame(a,b){const s=freshState(a,b);s.gid=gid();return s}
-window.createRoom=async()=>{started=true;const name=($('nm').value||'').trim().slice(0,16)||'Oyuncu 1';
+window.createRoom=async(fixed)=>{started=true;const name=((($('nm')||{}).value||myName||'')).trim().slice(0,16)||'Oyuncu 1';
   if(!await ready())return;
-  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const code=Array.from({length:4},()=>A[rnd(A.length)]).join('');
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const code=typeof fixed==='string'&&fixed?fixed:Array.from({length:4},()=>A[rnd(A.length)]).join('');
   mode='online';S=newGame(name,'');S.P[0].uid=myId;S.P[0].av=myAv||avOf({name});S.status='wait';S.code=code;endShown=false;
-  listen(roomKey(code));save();render();
-  openOv(`<div class="modal"><h2>Oda hazır</h2><p>Bu kodu ya da linki rakibine gönder:</p><div class="code">${code}</div>
+  listen(roomKey(code));try{S.v=1;await ref.set({s:JSON.parse(JSON.stringify(S)),v:S.v})}catch(e){openOv(`<div class="modal"><h2>Oda kurulamadı</h2><p>Sunucuya kaydedilemedi (${esc((e&&(e.message||e.code))||'bağlantı hatası')}). Tekrar dene.</p><div class="btns"><button class="btn" data-a="startScreen">Geri</button></div></div>`);return}render();
+  if(typeof fixed==='string'&&fixed){openOv(`<div class="modal"><h2>Oyun hazır 💌</h2><p>Diğeriniz bu oyunu açınca otomatik katılır ve başlarsınız. Bu ekranı kapatabilirsin, kaldığın yerden devam eder.</p><div class="btns"><button class="btn pri" data-a="closeOv">Tamam</button></div></div>`);return}openOv(`<div class="modal"><h2>Oda hazır</h2><p>Bu kodu ya da linki rakibine gönder:</p><div class="code">${code}</div>
   <div class="btns"><button class="btn pri" id="invb" data-a="copyInvite|${code}">Davet linkini kopyala</button></div><p style="margin-top:12px">Rakip katılınca oyun kendiliğinden başlar.</p></div>`)};
 window.copyInvite=c=>{const link=location.origin+location.pathname+'#oda-'+c;try{navigator.clipboard.writeText(link).then(()=>{const b=$('invb');if(b)b.textContent='Link kopyalandı ✓'},()=>{})}catch(e){}};
-window.joinRoom=async()=>{started=true;const name=($('nm').value||'').trim().slice(0,16)||'Oyuncu 2';const code=($('cd').value||'').trim().toUpperCase();
+window.joinRoom=async(fixed)=>{started=true;const name=((($('nm')||{}).value||myName||'')).trim().slice(0,16)||'Oyuncu 2';const code=(typeof fixed==='string'&&fixed?fixed:(($('cd')||{}).value||'')).trim().toUpperCase();
   if(code.length!==4)return;
   if(!await ready())return;
-  const r=gameRef(roomKey(code));let d=null;try{d=await r.get()}catch(e){}
-  if(!d||!d.s||d.s.game!=='unos'){openOv(`<div class="modal"><h2>Oda bulunamadı</h2><p>Kodu kontrol et.</p><div class="btns"><button class="btn" data-a="startScreen">Geri</button></div></div>`);return}
+  const r=gameRef(roomKey(code));let d=null;for(let t=0;t<3&&!(d&&d.s);t++){try{d=await r.get()}catch(e){}if(!(d&&d.s))await new Promise(z=>setTimeout(z,900))}
+  if(!d||!d.s||d.s.game!=='unos'){let other='';for(const [p,n] of [['','Taş Loncası'],['K-','Beyza Bo'],['U-','Unos'],['A-','Amiral Battı'],['K2-','Kule Ustası']]){if(p+code===roomKey(code))continue;try{const x=await gameRef(p+code).get();if(x&&x.s){other=n;break}}catch(e){}}
+    openOv(`<div class="modal"><h2>Oda bulunamadı</h2><p>${other?`Bu kod <b>${other}</b> odasına ait. O oyunu açıp bu kodla katıl.`:'Kodu kontrol et. Odayı kuran kişinin “Oda hazır” ekranındaki 4 harfli kodu ya da davet linkini kullan.'}</p><div class="btns"><button class="btn" data-a="startScreen">Geri</button></div></div>`);return}
   const st=d.s;mode='online';endShown=false;
   if(st.P.some(p=>p.uid===myId)){S=st;prev.fx=S.fx?S.fx.n:0;listen(roomKey(code));closeOv();render();return}
   if(st.P[1].uid){openOv(`<div class="modal"><h2>Oda dolu</h2><p>Bu odada zaten iki oyuncu var.</p><div class="btns"><button class="btn" data-a="startScreen">Geri</button></div></div>`);return}
@@ -707,11 +717,7 @@ window.startScreen=()=>{
   openOv(`<div class="modal"><div style="display:flex;justify-content:center;margin:-4px 0 6px">${demo}</div><h2>Unos</h2><p>İki kişilik renkli kart kapışması. Elini ilk bitiren kazanır, 2 kartın kalınca <b>UNOS!</b> demeyi unutma 😈</p>
   <input id="nm" maxlength="16" placeholder="Adın" value="${esc(myName||(started&&S&&mode!=='online'?S.P[0].name:'')||'')}">
   <div class="avpick" id="avp"><button class="${myAv==='m'?'on':''}" data-a="pickAv|m" aria-label="Erkek karakter"><svg viewBox="0 0 64 64"><use href="#av-m"/></svg></button><button class="${myAv==='f'?'on':''}" data-a="pickAv|f" aria-label="Kız karakter"><svg viewBox="0 0 64 64"><use href="#av-f"/></svg></button></div>
-  ${!hr&&last?`<div class="btns" style="margin-bottom:8px"><button class="btn pri" data-a="resumeRoom">Kaldığın oyuna dön (${esc(last)})</button></div>`:''}
-  <div class="btns"><button class="btn ${hr?'':'pri'}" data-a="createRoom">Online oda kur</button></div>
-  <div class="sep">ya da odaya katıl</div>
-  <input id="cd" maxlength="4" placeholder="ODA KODU" value="${esc(last)}" style="text-transform:uppercase;letter-spacing:4px">
-  <div class="btns"><button class="btn pri" data-a="joinRoom">Katıl</button></div>
+  <div class="btns"><button class="btn pri" data-a="playUs">💞 İkimiz oynayalım</button></div><p style="font-size:12.5px;margin:8px 0 0;opacity:.85">Açık oyununuz varsa kaldığınız yerden devam eder; yoksa yeni oyun açılır, diğeriniz girince başlar.</p><div class="btns" style="margin-top:8px"><button class="btn sm" data-a="newShared">🔄 Yeni oyun başlat</button></div>
   <div class="sep">çevrimdışı</div>
   <div class="btns"><button class="btn" data-a="startBot">Bilgisayara karşı</button><button class="btn" data-a="startLocal">Aynı telefonda</button></div></div>`)};
 
@@ -733,7 +739,7 @@ window.showTutorial=()=>{const sl=tutSlides();
   box.addEventListener('scroll',()=>{clearTimeout(box._t);box._t=setTimeout(upd,60)})};
 const tutGo=d=>{const b=$('tsl');if(!b)return;const i=Math.round(b.scrollLeft/b.clientWidth)+d;b.scrollTo({left:i*b.clientWidth,behavior:reduceM()?'auto':'smooth'})};
 window.tutNext=()=>tutGo(1);window.tutPrev=()=>tutGo(-1);
-window.tutSkip=()=>{try{localStorage.setItem('un_tut','1')}catch(e){};if(started)closeOv();else startScreen()};
+window.tutSkip=()=>{try{localStorage.setItem('un_tut','1')}catch(e){};if(started)closeOv();else startScreen();autoUs()};
 
 /* ---------- events ---------- */
 window.bgClose=()=>{};
@@ -760,7 +766,7 @@ document.addEventListener('keydown',e=>{
 window.__un=()=>({S,botMove,isWild,doPlay});
 S=newGame('Oyuncu 1','Oyuncu 2');S.status='wait';mode='local';prev.gid=S.gid;render();try{$('sndb').textContent=muted?'🔇':'🔊'}catch(e){}
 try{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Inter:wght@500;700;800&display=swap';document.head.appendChild(l)}catch(e){}
-{let seen=null;try{seen=localStorage.getItem('un_tut')}catch(e){};if(seen||hashRoom())startScreen();else showTutorial()}
+{let seen=null;try{seen=localStorage.getItem('un_tut')}catch(e){};if(seen||hashRoom())startScreen();else showTutorial();autoUs()}
 }
 </script>
 </body>
