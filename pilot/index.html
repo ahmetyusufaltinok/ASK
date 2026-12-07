@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#151a2e">
+<title>Pilotlar</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<style>
+/* VOICE: a sunset landing, two pilots, no talking while the dice go down
+   PICTURE: their own cockpit at golden hour — tulip-glass tea in the cup holder, a sunflower on the windshield pillar
+   COLOUR: dusk navy dashboard, sunset peach sky, captain blue vs co-pilot orange dice, instrument green/red lights
+   LAYOUT: phone = windshield + approach strip on top, dashboard cards, your dice at the thumb; desktop = crew & flight left, dashboard centre, log right */
+:root{color-scheme:dark;--ink:#f4f1ea;--mut:#a9b0c8;--panel:rgba(22,27,48,.86);--line:rgba(255,255,255,.1);--c0:#4f8cff;--c1:#ff9f43;--ok:#3ddc84;--bad:#ff4d5e;--gold:#ffd166}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none}
+body{font:500 14px/1.4 Inter,system-ui,sans-serif;color:var(--ink);min-height:100vh;user-select:none;-webkit-user-select:none;overflow-x:clip;background:linear-gradient(#1c1530,#121628 40%,#0f1322)}
+h1,h2,h3,.fd{font-family:Fredoka,Inter,system-ui,sans-serif;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:560px;margin:0 auto;padding:0 10px 30px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 2px 8px;background:linear-gradient(#1c1530 70%,transparent)}
+.logo a{display:flex;align-items:center;gap:7px;font:700 20px/1 Fredoka,Inter,sans-serif;color:#fff;text-decoration:none;white-space:nowrap}
+.logo img{width:34px;height:32px;object-fit:contain;transform:rotate(45deg)}
+.tbar{margin-left:auto;display:flex;align-items:center;gap:6px}
+.status{font-size:12px;color:var(--mut);text-align:right;line-height:1.15;max-width:100px}.status b{color:#fff}
+.btn{position:relative;overflow:hidden;font:700 14px/1 Fredoka,Inter,sans-serif;color:#fff;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);
+ padding:12px 16px;border-radius:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,background .2s}
+.btn:hover{background:rgba(255,255,255,.13)}.btn:active{transform:scale(.96)}
+.btn.pri{background:linear-gradient(135deg,#ffb36b,#ff7a59);border-color:transparent;color:#2a1200;box-shadow:0 8px 22px rgba(255,122,89,.35)}
+.btn.sm{padding:9px 11px;border-radius:12px;font-size:13px}.btn.ico{width:38px;padding:9px 0}
+.btn[disabled]{opacity:.4;cursor:default}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rip .55s ease-out;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.lb{display:none}@media (min-width:1000px){.lb{display:inline}}
+/* windshield */
+.wind{position:relative;border-radius:20px;overflow:hidden;background:#3a2430 url(img/kokpit-s.webp) center 35%/cover;height:178px;box-shadow:0 12px 30px rgba(0,0,0,.4);margin-bottom:8px}
+.wind::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.05),rgba(10,12,24,.1) 55%,rgba(10,12,24,.85))}
+.alt{position:absolute;left:10px;top:10px;z-index:2;background:rgba(10,12,24,.65);backdrop-filter:blur(4px);border-radius:12px;padding:6px 10px;line-height:1.15}
+.alt b{font:700 18px/1 Fredoka,Inter}.alt small{display:block;font-size:11px;color:var(--mut)}
+.apn{position:absolute;right:10px;top:10px;z-index:2;background:rgba(10,12,24,.65);border-radius:12px;padding:6px 10px;font:700 12.5px/1.2 Fredoka,Inter;text-align:right}
+.apn small{display:block;font:500 10.5px Inter;color:var(--mut)}
+.track{position:absolute;left:8px;right:8px;bottom:8px;z-index:2;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.tc{position:relative;height:46px;border-radius:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
+.tc.ap{background:rgba(61,220,132,.16);border-color:rgba(61,220,132,.5)}
+.tc .n{position:absolute;left:3px;top:2px;font:700 9px Inter;color:var(--mut)}
+.tc .tr{display:flex;flex-wrap:wrap;justify-content:center;gap:0}
+.tc .tr img{width:22px;height:22px;margin:-2px}
+.tc .apl{font-size:16px}
+.me{position:absolute;bottom:22px;width:calc((100% - 24px)/7);display:flex;justify-content:center;transition:left .9s cubic-bezier(.4,0,.2,1);z-index:3;pointer-events:none}
+.me img{width:40px;height:38px;transform:rotate(90deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.tc.hot{box-shadow:0 0 0 2px var(--bad) inset}
+/* crew */
+.crew{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.cr{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 8px;transition:.3s}
+.cr.on{border-color:var(--pc);box-shadow:0 0 0 2px var(--pc),0 0 18px color-mix(in srgb,var(--pc) 45%,transparent)}
+.cr img{width:40px;height:40px;border-radius:12px;object-fit:cover;flex:none;border:2px solid var(--pc)}
+.cr b{display:block;font:700 13.5px/1.15 Fredoka,Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cr small{font-size:11px;color:var(--mut)}
+.cr .dd{display:flex;gap:3px;margin-top:3px}.cr .dd i{width:11px;height:11px;border-radius:3px;background:var(--pc);opacity:.85}.cr .dd i.u{opacity:.15}
+/* dashboard */
+.dash{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px;position:relative}
+.card h4{display:flex;align-items:center;gap:6px;font:700 13px/1 Fredoka,Inter;margin-bottom:7px}
+.card h4 img{width:22px;height:22px;object-fit:contain}
+.card h4 small{margin-left:auto;font:600 10.5px Inter;color:var(--mut)}
+.card.wide{grid-column:1/-1}
+.slots{display:flex;gap:6px;flex-wrap:wrap}
+.sl{width:44px;height:44px;border-radius:11px;border:2px dashed rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font:700 11px/1.05 Inter;color:var(--mut);text-align:center;position:relative;transition:.2s}
+.sl.s0{border-color:color-mix(in srgb,var(--c0) 70%,transparent)}.sl.s1{border-color:color-mix(in srgb,var(--c1) 70%,transparent)}.sl.sx{border-color:rgba(255,209,102,.5)}
+.sl.can{border-style:solid;background:rgba(255,209,102,.14);border-color:var(--gold);cursor:pointer;animation:cn .8s ease-in-out infinite alternate}
+@keyframes cn{to{box-shadow:0 0 14px rgba(255,209,102,.6)}}
+.sl.done{border-style:solid;border-color:var(--ok);background:rgba(61,220,132,.12);color:var(--ok)}
+.sl .die{--ds:38px}
+.sl.m::after{content:"!";position:absolute;right:-5px;top:-6px;width:15px;height:15px;border-radius:50%;background:var(--bad);color:#fff;font:700 10px/15px Inter;text-align:center}
+.sl.m.f::after{display:none}
+.lights{display:flex;gap:5px;margin-top:6px}.lights i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.12)}.lights i.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+/* gauges */
+.hz{position:relative;height:56px;border-radius:12px;overflow:hidden;background:linear-gradient(#3b6fb6 50%,#6a4a2a 50%);margin-bottom:7px}
+.hz .ln{position:absolute;left:-20%;right:-20%;top:50%;height:2px;background:#fff;transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+.hz .sky{position:absolute;inset:-60%;background:linear-gradient(#3b6fb6 50%,#6a4a2a 50%);transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+.hz .pl{position:absolute;left:50%;top:50%;width:70px;height:4px;margin:-2px 0 0 -35px;background:var(--gold);border-radius:2px;box-shadow:0 0 6px rgba(0,0,0,.5)}
+.hz .pl::after{content:"";position:absolute;left:31px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.hz .tv{position:absolute;right:6px;top:4px;font:700 11px Inter;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:99px}
+.hz.warn{box-shadow:inset 0 0 0 3px var(--bad)}
+.spd{position:relative;height:30px;margin:2px 0 8px}
+.spd .bar{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:99px;overflow:hidden;display:flex}
+.spd .bar i{height:100%}
+.spd .mk{position:absolute;top:2px;width:2px;height:26px;transform:translateX(-1px);transition:left .6s}
+.spd .mk b{position:absolute;top:-2px;left:4px;font:700 9.5px Inter;white-space:nowrap}
+.spd .nd{position:absolute;top:6px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;color:#111;font:700 10px/18px Inter;text-align:center;transition:left .6s;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.teat{display:flex;gap:4px;align-items:center;margin-left:auto}.teat img{width:20px;height:22px;opacity:.2;transition:.3s}.teat img.on{opacity:1;filter:drop-shadow(0 0 4px rgba(255,209,102,.6))}
+/* dice */
+.die{width:var(--ds,52px);height:var(--ds,52px);border-radius:22%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--ds,52px)*.14);gap:calc(var(--ds,52px)*.04);
+ background:linear-gradient(145deg,color-mix(in srgb,var(--dc) 70%,#fff),var(--dc) 55%,color-mix(in srgb,var(--dc) 70%,#000));box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.4)}
+.die i{border-radius:50%;background:#fff;box-shadow:inset 0 1px 1px rgba(0,0,0,.3);opacity:0}.die i.p{opacity:1}
+.die.d0{--dc:var(--c0)}.die.d1{--dc:var(--c1)}
+.my{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px}
+.my .row{display:flex;gap:10px;justify-content:center;align-items:center}
+.my .die{cursor:pointer;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+.my .die.sel{transform:translateY(-8px) scale(1.08);box-shadow:0 0 0 3px var(--gold),0 10px 20px rgba(0,0,0,.5)}
+.my .die.u{opacity:.15;cursor:default;transform:scale(.85)}
+.my .hd{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-bottom:8px}
+.adj{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:9px;font-size:12.5px;color:var(--mut)}
+.adj button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:700 18px Fredoka;cursor:pointer}
+.adj b{font:700 18px Fredoka;color:var(--gold);min-width:32px;text-align:center}
+.brief{margin-top:10px;text-align:center;background:linear-gradient(135deg,rgba(255,179,107,.15),rgba(79,140,255,.12));border:1px solid rgba(255,179,107,.35);border-radius:18px;padding:14px}
+.brief h3{font-size:17px;margin-bottom:4px}.brief p{color:var(--mut);font-size:13px;margin-bottom:10px}
+.silent{display:inline-flex;align-items:center;gap:6px;font:700 12px Inter;color:#ffd6a0;background:rgba(255,122,89,.15);border:1px solid rgba(255,122,89,.35);padding:5px 10px;border-radius:99px}
+.msg{text-align:center;color:var(--mut);font-size:13px;min-height:18px;margin:8px 0 0}
+.react{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.react button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:19px;cursor:pointer}
+.cover{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 10px;text-align:center;margin-top:10px;background:var(--panel);border-radius:18px}
+.side{display:none}
+.hist{position:fixed;inset:auto 0 0 0;max-height:60vh;z-index:60;background:#1b2038;border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:14px;transform:translateY(105%);transition:transform .3s;overflow:auto}
+.hist.open{transform:none}
+.hist h3{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:16px}
+.hist ol{list-style:none;display:flex;flex-direction:column;gap:6px}
+.hist li{display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.05);border-radius:12px;padding:7px 9px;font-size:12.5px}
+.hist li img{width:24px;height:24px;flex:none;border-radius:7px;object-fit:cover}
+.hist .tn{display:block;font-size:10.5px;color:var(--mut)}
+.empty{color:var(--mut);font-size:13px;padding:6px}
+kbd{font:700 11px Inter;background:rgba(255,255,255,.12);border-radius:5px;padding:2px 6px}
+@media (min-width:1000px){
+ .wrap{max-width:1320px;display:grid;grid-template-columns:300px 1fr 290px;grid-template-areas:"top top top" "side mid hist";gap:0 24px}
+ .top{grid-area:top}.mid{grid-area:mid;max-width:780px;width:100%;margin:0 auto}
+ .side{grid-area:side;display:flex;flex-direction:column;gap:12px;align-self:start;position:sticky;top:70px}
+ .hist{grid-area:hist;position:sticky;top:70px;transform:none;max-height:calc(100vh - 90px);border:1px solid var(--line);border-radius:20px;background:var(--panel);inset:auto;align-self:start}
+ .hist .x,#hbtn{display:none}
+ .wind{height:300px;background-image:url(img/kokpit.webp)}.tc{height:62px}.tc .tr img{width:30px;height:30px}.me img{width:54px;height:52px}.me{bottom:28px}
+ .dash{grid-template-columns:repeat(3,1fr)}.card.wide{grid-column:auto}.sl{width:52px;height:52px}.sl .die{--ds:46px}
+ .m-only{display:none!important}
+ .crew{grid-template-columns:1fr}
+}
+@media (max-width:999px){.d-only{display:none!important}#mine{position:sticky;bottom:0;z-index:15;padding-bottom:env(safe-area-inset-bottom,0px)}#mine>div{box-shadow:0 -10px 30px rgba(0,0,0,.55);background:#151a2e}.wrap{padding-bottom:12px}}
+.sb{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;font-size:12.5px;color:var(--mut);line-height:1.7}
+.sb h3{font-size:15px;color:#fff;margin-bottom:6px}
+.chk{display:flex;flex-direction:column;gap:4px}.chk span{display:flex;gap:6px;align-items:center}.chk span::before{content:"○";color:var(--mut)}.chk span.ok{color:#fff}.chk span.ok::before{content:"●";color:var(--ok)}
+/* overlay */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(8,8,20,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;animation:fi .25s}
+@keyframes fi{from{opacity:0}}
+.modal{width:100%;max-width:410px;background:linear-gradient(160deg,#262c4d,#171b31);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:22px 20px;text-align:center;box-shadow:0 30px 60px rgba(0,0,0,.5);animation:mi .35s cubic-bezier(.3,1.4,.5,1);max-height:92vh;overflow:auto}
+@keyframes mi{from{transform:scale(.85) translateY(20px);opacity:0}}
+.modal h2{font-size:24px;margin-bottom:8px}.modal p{color:var(--mut);margin-bottom:12px}
+.modal input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.3);color:#fff;font:600 15px Inter;margin-bottom:10px;user-select:text;-webkit-user-select:text}
+.modal .heroes{display:flex;justify-content:center;gap:10px;margin-bottom:10px}.modal .heroes img{width:96px;height:96px;border-radius:20px;object-fit:cover}
+.modal ul{list-style:none;text-align:left;margin:0 auto 14px;max-width:300px}.modal li{padding:4px 0;color:#ffb3ba}.modal li::before{content:"✗ ";color:var(--bad)}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sep{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:14px 0 10px}
+.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.avpick{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
+.avpick button{width:60px;height:60px;border-radius:16px;border:2px solid transparent;padding:0;overflow:hidden;cursor:pointer;opacity:.55;background:none}
+.avpick button.on{border-color:var(--gold);opacity:1;transform:scale(1.08)}.avpick img{width:100%;height:100%;object-fit:cover}
+.tut .tslides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.tut .tslides::-webkit-scrollbar{display:none}
+.tslide{flex:0 0 100%;scroll-snap-align:center;padding:0 4px}
+.tvis{height:110px;display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 10px}.tvis img{max-height:96px}
+.dots{display:flex;gap:6px;justify-content:center;margin:6px 0 14px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}.dots i.on{background:#fff;width:20px;border-radius:5px}
+.tnav{display:flex;gap:8px}.tnav .btn{flex:1}
+/* fx */
+.banner{position:fixed;left:50%;top:50%;z-index:80;font:700 26px/1 Fredoka,Inter;color:#fff;pointer-events:none;white-space:nowrap;padding:14px 24px;border-radius:99px;background:rgba(255,122,89,.92);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.pop{position:fixed;z-index:81;pointer-events:none;width:170px;text-align:center;font:700 18px/1 Fredoka,Inter;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.45)}
+.flash{position:fixed;inset:0;z-index:90;pointer-events:none;background:radial-gradient(circle,rgba(255,77,94,0),rgba(255,77,94,.6))}
+.fly{position:fixed;z-index:70;pointer-events:none}
+.emo{position:fixed;z-index:85;font-size:38px;pointer-events:none}
+.confetti{position:fixed;top:-20px;z-index:90;width:9px;height:14px;border-radius:2px;pointer-events:none}
+.shake{animation:shk .4s}
+@keyframes shk{25%{transform:translateX(-7px) rotate(-3deg)}50%{transform:translateX(6px) rotate(2deg)}75%{transform:translateX(-3px)}}
+.quake{animation:qk .6s}
+@keyframes qk{15%{transform:translate(-9px,4px) rotate(-1deg)}35%{transform:translate(8px,-5px) rotate(1deg)}55%{transform:translate(-6px,-2px)}75%{transform:translate(5px,4px)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="av-f" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#f6d3e3"/><path d="M14 34 Q12 12 32 11 Q52 12 50 34 L52 52 Q32 58 12 52Z" fill="#4a2a1a"/><path d="M18 64 Q18 48 32 46 Q46 48 46 64Z" fill="#d6457a"/><path d="M27 46 h10 v4 q-5 4 -10 0z" fill="#efb995"/><ellipse cx="32" cy="31" rx="12.5" ry="14" fill="#f5cba8"/><path d="M19 28 Q20 15 32 15 Q45 15 45 28 Q40 22 34 21 Q28 25 19 28Z" fill="#5a3320"/><circle cx="27" cy="32" r="1.8" fill="#2a1a12"/><circle cx="37" cy="32" r="1.8" fill="#2a1a12"/><circle cx="24" cy="37" r="2.4" fill="#f08aa6" opacity=".55"/><circle cx="40" cy="37" r="2.4" fill="#f08aa6" opacity=".55"/><path d="M28 39 Q32 42.5 36 39" stroke="#b0455c" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="47" cy="19" r="3.5" fill="#e2b350"/><circle cx="47" cy="19" r="1.5" fill="#fff4c4"/></symbol>
+<symbol id="av-m" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#cfe1f6"/><path d="M16 64 Q16 47 32 45 Q48 47 48 64Z" fill="#2c5fbf"/><path d="M27 45 h10 v4 q-5 4 -10 0z" fill="#e3ad85"/><ellipse cx="32" cy="31" rx="12.5" ry="14" fill="#efc09a"/><path d="M19 29 Q17 14 32 13 Q47 14 45 29 Q44 21 38 20 Q34 23 27 21 Q21 22 19 29Z" fill="#2b1d14"/><circle cx="27" cy="32" r="1.8" fill="#2a1a12"/><circle cx="37" cy="32" r="1.8" fill="#2a1a12"/><path d="M24.5 28 h5 M34.5 28 h5" stroke="#2b1d14" stroke-width="1.6" stroke-linecap="round"/><path d="M27 39 Q32 43 37 39" stroke="#9a4a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+<div class="wrap" id="wrap">
+<div class="top"><div class="logo"><a href="../" title="Siteye dön"><img src="img/ucak.webp" alt="">Pilotlar</a></div>
+ <div class="tbar"><div class="status" id="status"></div>
+  <button class="btn sm ico" data-a="toggleSound" id="sndb" aria-label="Ses">🔊</button>
+  <button class="btn sm" data-a="toggleHist" id="hbtn">📜<span class="lb"> Seyir defteri</span></button>
+  <button class="btn sm" data-a="showTutorial">❔<span class="lb"> Kurallar</span></button>
+  <button class="btn sm ico" data-a="startScreen" aria-label="Menü">☰</button></div></div>
+<aside class="side" id="side"></aside>
+<main class="mid">
+ <div class="wind" id="wind"></div>
+ <div class="crew m-only" id="crewm"></div>
+ <div class="dash" id="dash"></div>
+ <div id="mine"></div>
+ <div class="msg" id="msg"></div>
+ <div class="react" id="react"></div>
+</main>
+<aside class="hist" id="hist"><h3>Seyir defteri <button class="btn sm x" data-a="toggleHist">Kapat</button></h3><ol id="hlist"></ol></aside>
+</div>
+<div id="ov"></div>
+<script>
+{
+/* ---------- engine ---------- */
+const ROUNDS=7,TRACK=7,BLUE0=5,ORANGE0=8;
+const AIRPORTS=[
+ {n:'Sabiha Gökçen',t:[0,1,1,1,2,1,0]},{n:'Kapadokya',t:[0,0,2,1,1,2,1]},{n:'Safranbolu',t:[0,1,2,1,2,1,1]},
+ {n:'Trabzon',t:[0,1,1,2,1,2,0]},{n:'Antalya',t:[0,0,1,2,2,1,1]},{n:'Van',t:[0,1,1,1,1,2,1]}];
+const GEAR=[[1,2],[3,4],[5,6]],FLAPS=[[1,2],[2,3],[4,5],[5,6]],BRAKES=[2,4,6];
+const SLOTS={axis0:{seat:0,m:1},axis1:{seat:1,m:1},eng0:{seat:0,m:1},eng1:{seat:1,m:1},
+ radio0:{seat:0},radio1:{seat:1},radio2:{seat:1},gear0:{seat:0},gear1:{seat:0},gear2:{seat:0},
+ flap0:{seat:1},flap1:{seat:1},flap2:{seat:1},flap3:{seat:1},brake0:{seat:0},brake1:{seat:0},brake2:{seat:0},tea0:{seat:-1},tea1:{seat:-1},tea2:{seat:-1}};
+const d6=()=>1+Math.floor(Math.random()*6);
+function freshState(a,b){const ap=AIRPORTS[Math.floor(Math.random()*AIRPORTS.length)];
+  return{game:'pilot',ap:ap.n,track:ap.t.slice(),traffic0:ap.t.reduce((x,y)=>x+y,0),round:1,pos:0,tilt:0,blue:BLUE0,orange:ORANGE0,
+   gear:[0,0,0],flaps:[0,0,0,0],brakes:0,tea:0,slot:{},dice:[[],[]],cur:0,phase:'brief',ready:[0,0],speed:null,status:'play',over:false,win:false,why:'',fails:[],
+   P:[{name:a,uid:'',av:''},{name:b,uid:'',av:''}],hist:[],log:'',fx:{n:0},games:1,wins:0}}
+const brakeVal=s=>[0,2,4,6][s.brakes];
+const left=(s,i)=>s.dice[i].filter(d=>!d.u).length;
+const mandLeft=(s,i)=>['axis','eng'].filter(k=>!s.slot[k+i]).length;
+function roll(s){s.dice=[[0,1,2,3].map(()=>({v:d6(),u:0})),[0,1,2,3].map(()=>({v:d6(),u:0}))];s.slot={};s.phase='place';s.cur=0;s.ready=[0,0];s.speed=null}
+function slotOk(s,seat,id,v){const def=SLOTS[id];if(!def||s.slot[id])return false;if(def.seat!==-1&&def.seat!==seat)return false;
+  const isM=!!def.m;if(!isM&&left(s,seat)<=mandLeft(s,seat))return false;
+  if(id.startsWith('gear')){const k=+id[4];return !s.gear[k]&&GEAR[k].includes(v)}
+  if(id.startsWith('flap')){const k=+id[4];return !s.flaps[k]&&(k===0||s.flaps[k-1])&&FLAPS[k].includes(v)}
+  if(id.startsWith('brake')){const k=+id[5];return s.brakes===k&&v===BRAKES[k]}
+  if(id.startsWith('tea'))return s.tea<3;
+  if(id.startsWith('eng')&&s.round===ROUNDS){}
+  return true}
+function legalAny(s,seat){const ds=s.dice[seat].filter(d=>!d.u);for(const d of ds)for(let dv=-s.tea;dv<=s.tea;dv++){const v=d.v+dv;if(v<1||v>6)continue;for(const id in SLOTS)if(slotOk(s,seat,id,v))return true}return false}
+/* place die k of seat (with tea delta) on slot id */
+function placeDie(s,seat,k,id,delta=0){
+  if(s.status!=='play'||s.phase!=='place'||s.cur!==seat)return{ok:false};const d=s.dice[seat][k];if(!d||d.u)return{ok:false};
+  delta=delta|0;if(Math.abs(delta)>s.tea)return{ok:false};const v=d.v+delta;if(v<1||v>6||!slotOk(s,seat,id,v))return{ok:false};
+  s.tea-=Math.abs(delta);d.u=1;s.slot[id]={v,p:seat};const ev={ok:true,id,v,seat,delta};
+  if(id.startsWith('tea')){s.tea++;ev.tea=true}
+  else if(id.startsWith('gear')){s.gear[+id[4]]=1;s.blue++;ev.gear=true}
+  else if(id.startsWith('flap')){s.flaps[+id[4]]=1;s.orange++;ev.flap=true}
+  else if(id.startsWith('brake')){s.brakes++;ev.brake=true}
+  else if(id.startsWith('radio')){const at=s.pos+v-1;if(at<TRACK&&s.track[at]>0){s.track[at]--;ev.cleared=at}else ev.miss=at}
+  if((id==='axis0'||id==='axis1')&&s.slot.axis0&&s.slot.axis1){const dt=s.slot.axis0.v-s.slot.axis1.v;s.tilt+=Math.sign(dt)*Math.min(Math.abs(dt),3)*(1);ev.tilt=dt;
+    if(Math.abs(s.tilt)>=3){crash(s,'tilt');ev.crash='tilt'}}
+  if(!s.over&&(id==='eng0'||id==='eng1')&&s.slot.eng0&&s.slot.eng1){const sp=s.slot.eng0.v+s.slot.eng1.v;s.speed=sp;ev.speed=sp;
+    if(s.round<ROUNDS){const mv=sp<s.blue?0:sp<=s.orange?1:2;ev.move=mv;
+      for(let k=0;k<mv;k++){if(s.track[s.pos]>0){crash(s,'collision');ev.crash='collision';break}if(s.pos>=TRACK-1){crash(s,'overshoot');ev.crash='overshoot';break}s.pos++}}}
+  if(!s.over){
+    if(left(s,0)+left(s,1)===0){ev.roundEnd=true;endRound(s,ev)}
+    else{const o=1-seat;s.cur=left(s,o)?o:seat;
+      if(!legalAny(s,s.cur)){ev.stuck=s.cur}}}
+  return ev}
+function discard(s,seat,k){if(s.cur!==seat||s.phase!=='place')return false;const d=s.dice[seat][k];if(!d||d.u||legalAny(s,seat))return false;d.u=1;
+  if(left(s,0)+left(s,1)===0){endRound(s,{})}else{const o=1-seat;s.cur=left(s,o)?o:seat}return true}
+function crash(s,why){s.status='over';s.over=true;s.win=false;s.why=why;s.phase='over'}
+function endRound(s,ev){
+  if(s.round===ROUNDS){const f=[];
+    if(s.pos!==TRACK-1)f.push('Havalimanına ulaşamadınız');
+    if(s.track.some(x=>x>0))f.push('Pistte hâlâ uçak var');
+    if(s.tilt!==0)f.push('Uçak dengede değil');
+    if(s.gear.some(x=>!x))f.push('İniş takımı tam açık değil');
+    if(s.flaps.some(x=>!x))f.push('Kanatçıklar tam açık değil');
+    if(!(s.speed<brakeVal(s)))f.push(`Hız (${s.speed}) frenden (${brakeVal(s)}) düşük değil`);
+    s.fails=f;s.status='over';s.over=true;s.phase='over';s.win=!f.length;s.why=s.win?'landed':'landing';ev.final=true;return}
+  s.round++;s.phase='brief';s.ready=[0,0];s.dice=[[],[]];ev.next=true;
+  if(s.round===ROUNDS&&s.pos!==TRACK-1){/* can no longer reach */}}
+
+let S=null,mode='local',myId=null,ref=null,unsub=null,saveQ=Promise.resolve(),started=false,db=null;
+let myAv='';try{myAv=localStorage.getItem('pl_av')||''}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduceM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const avOf=p=>p&&(p.av||(/beyz|ay[sş]e|zeynep|elif|merve|esra/i.test(p.name||'')?'f':'m'));
+const imgOf=i=>avOf(S.P[i])==='f'?'img/yardimci.webp':'img/kaptan.webp';
+const ROLE=['Kaptan','Yardımcı pilot'];
+const mySeat=()=>mode==='online'?S.P.findIndex(p=>p.uid===myId):S.cur;
+const meSeat=()=>{const m=mySeat();return m<0?0:m};
+const isMine=seat=>S&&S.status==='play'&&(mode==='local'||(mode==='online'&&S.P[seat]&&S.P[seat].uid===myId));
+const myTurn=()=>S&&S.phase==='place'&&isMine(S.cur)&&(mode!=='local'||!cover);
+const nm=i=>esc((S.P[i]&&S.P[i].name)||ROLE[i]);
+let sel=-1,delta=0,prevFx=0,localFx=0,endShown=false,cover=false,lastViewer=-1,shownPos=null;
+window.vxBlock=()=>!!(S&&S.phase==='place'&&S.status==='play');
+function msg(t){$('msg').innerHTML=t||''}
+window.openOv=h=>{$('ov').innerHTML=`<div class="overlay" data-a="bgClose">${h}</div>`};
+window.closeOv=()=>{$('ov').innerHTML=''};
+const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const dieHTML=(v,seat,extra='',attr='')=>`<div class="die d${seat} ${extra}" ${attr}>${Array.from({length:9},(_,k)=>`<i class="${PIP[v]&&PIP[v].includes(k)?'p':''}"></i>`).join('')}</div>`;
+
+/* ---------- render ---------- */
+function render(){
+  if(outsider())return;
+  if(!S)return;
+  if(mode==='local'&&S.status==='play'&&S.phase==='place'){if(lastViewer>-1&&S.cur!==lastViewer)cover=true;lastViewer=S.cur}
+  const me=meSeat();
+  $('status').innerHTML=S.status==='wait'?'Ortak bekleniyor':S.over?(S.win?'İniş başarılı':'Uçuş bitti'):S.phase==='brief'?'Brifing':myTurn()&&mode==='online'?'<b>Senin sıran</b>':`Sıra: <b>${nm(S.cur)}</b>`;
+  renderWind();const crew=`<div class="crew">${[0,1].map(crewCard).join('')}</div>`;$('crewm').innerHTML=crew.replace(/^<div class="crew">|<\/div>$/g,'');
+  $('side').innerHTML=crew+checklist()+`<div class="sb"><b style="color:var(--gold)">Kısayollar</b><br><kbd>1</kbd>–<kbd>4</kbd> zar seç · <kbd>←</kbd><kbd>→</kbd> çay ile ±1 · <kbd>M</kbd> ses · <kbd>V</kbd> telsiz (brifingde)</div>`;
+  renderDash(me);renderMine(me);renderHist();renderReact();
+  runFxIfNew();
+  if(S.over&&!endShown){endShown=true;setTimeout(endModal,S.win?1600:1300)}}
+function crewCard(i){const on=S.status==='play'&&S.phase==='place'&&S.cur===i;const d=S.dice[i]||[];
+  return `<div class="cr ${on?'on':''}" style="--pc:var(--c${i})"><img src="${imgOf(i)}" alt="" ${i===mySeat()&&mode==='online'?'data-a="toggleAv"':''}><div style="min-width:0"><b>${esc(S.P[i].name||'Bekleniyor…')}${mode==='online'&&i===mySeat()?' (sen)':''}</b><small>${ROLE[i]}${S.phase==='brief'&&S.status==='play'?(S.ready[i]?' · hazır ✅':' · hazırlanıyor'):''}</small>
+   ${d.length?`<div class="dd">${d.map(x=>`<i class="${x.u?'u':''}"></i>`).join('')}</div>`:''}</div></div>`}
+function checklist(){const it=[[S.pos===TRACK-1,'Havalimanına ulaş'],[!S.track.some(x=>x>0),'Pistteki uçakları temizle'],[S.tilt===0,'Uçak dengede'],[S.gear.every(x=>x),'İniş takımı açık'],[S.flaps.every(x=>x),'Kanatçıklar açık'],[S.brakes===3,'Frenler hazır (6)']];
+  return `<div class="sb"><h3>İniş kontrol listesi</h3><div class="chk">${it.map(([ok,t])=>`<span class="${ok?'ok':''}">${t}</span>`).join('')}</div></div>`}
+function renderWind(){const alt=Math.max(0,(ROUNDS-S.round))*1000;const W=$('wind');
+  if(!W.querySelector('.track'))W.innerHTML=`<div class="alt" id="alt"></div><div class="apn" id="apn"></div><div class="track" id="track"></div><div class="me" id="meP"><img src="img/ucak.webp" alt="Uçağımız"></div>`;
+  $('alt').innerHTML=`<b>${S.round<ROUNDS?alt.toLocaleString('tr-TR')+' ft':'İNİŞ'}</b><small>Tur ${Math.min(S.round,ROUNDS)}/${ROUNDS}</small>`;
+  $('apn').innerHTML=`🛬 ${esc(S.ap)}<small>${S.track.reduce((a,b)=>a+b,0)} uçak yolda</small>`;
+  $('track').innerHTML=S.track.map((n,i)=>`<div class="tc ${i===TRACK-1?'ap':''} ${i===S.pos&&n>0?'hot':''}" data-t="${i}"><span class="n">${i===S.pos?'':i-S.pos+1>0?i-S.pos+1:''}</span>${i===TRACK-1&&!n?'<span class="apl">🗼</span>':''}<div class="tr">${Array.from({length:n},()=>'<img src="img/trafik.webp" alt="">').join('')}</div></div>`).join('');
+  const p=$('meP');p.style.left=`calc(8px + ${S.pos} * ((100% - 16px - 24px)/7 + 4px))`}
+function slotHTML(id,label){const f=S.slot[id];const def=SLOTS[id];const mine=myTurn();const can=mine&&sel>-1&&!f&&slotOk(S,S.cur,id,S.dice[S.cur][sel].v+delta);
+  const cls=['sl',def.seat===-1?'sx':'s'+def.seat];if(can)cls.push('can');if(def.m){cls.push('m');if(f)cls.push('f')}
+  return `<div class="${cls.join(' ')}" data-s="${id}" title="${ROLE[def.seat]||'İkiniz de'}">${f?dieHTML(f.v,f.p):label}</div>`}
+function renderDash(me){const sp=S.speed;const bv=brakeVal(S);
+  const pct=v=>((v-2)/10*100);
+  const zone0=pct(S.blue-0.5),zone1=pct(S.orange+0.5);
+  $('dash').innerHTML=`
+  <div class="card"><h4>⚖️ Denge<small>zorunlu</small></h4><div class="hz ${Math.abs(S.tilt)>=2?'warn':''}"><div class="sky" style="transform:rotate(${S.tilt*-14}deg)"></div><div class="pl"></div><span class="tv">${S.tilt===0?'Düz':S.tilt>0?'Sola '+S.tilt:'Sağa '+(-S.tilt)} · sınır 3</span></div><div class="slots">${slotHTML('axis0','K')}${slotHTML('axis1','Y')}</div></div>
+  <div class="card"><h4>🔥 Motorlar<small>zorunlu</small></h4>
+   <div class="spd"><div class="bar"><i style="width:${zone0}%;background:#55607e"></i><i style="width:${zone1-zone0}%;background:#4a8f6a"></i><i style="width:${100-zone1}%;background:#a0603a"></i></div>
+    <span class="mk" style="left:${pct(S.blue-0.5)}%;background:var(--c0)"><b style="color:#9fc0ff">${S.blue}</b></span><span class="mk" style="left:${pct(S.orange+0.5)}%;background:var(--c1)"><b style="color:#ffc896">${S.orange}</b></span>
+    ${bv?`<span class="mk" style="left:${pct(bv-0.5)}%;background:var(--bad)"><b style="color:#ff9aa4;top:20px">fren ${bv}</b></span>`:''}
+    ${sp!=null?`<span class="nd" style="left:${Math.max(0,Math.min(100,pct(sp)))}%">${sp}</span>`:''}</div>
+   <div class="slots">${slotHTML('eng0','K')}${slotHTML('eng1','Y')}</div><small style="display:block;color:var(--mut);font-size:10.5px;margin-top:5px">${S.round<ROUNDS?`Toplam &lt;${S.blue}: dur · ${S.blue}–${S.orange}: 1 kare · &gt;${S.orange}: 2 kare`:`Son tur: toplam fren değerinden (${bv}) küçük olmalı`}</small></div>
+  <div class="card"><h4>📻 Telsiz<small>zar = kaçıncı kare</small></h4><div class="slots">${slotHTML('radio0','K')}${slotHTML('radio1','Y')}${slotHTML('radio2','Y')}</div></div>
+  <div class="card"><h4><img src="img/cay.webp" alt="">Çay<span class="teat">${[0,1,2].map(k=>`<img src="img/cay.webp" class="${k<S.tea?'on':''}" alt="">`).join('')}</span></h4><div class="slots">${slotHTML('tea0','☕')}${slotHTML('tea1','☕')}${slotHTML('tea2','☕')}</div><small style="display:block;color:var(--mut);font-size:10.5px;margin-top:5px">Her çay bir zarı ±1 değiştirir</small></div>
+  <div class="card"><h4><img src="img/teker.webp" alt="">İniş takımı<small>Kaptan</small></h4><div class="slots">${[0,1,2].map(k=>S.gear[k]?`<div class="sl done">✓<br>${GEAR[k].join('-')}</div>`:slotHTML('gear'+k,GEAR[k].join('-'))).join('')}</div></div>
+  <div class="card"><h4><img src="img/flap.webp" alt="">Kanatçık<small>Yardımcı · sırayla</small></h4><div class="slots">${[0,1,2,3].map(k=>S.flaps[k]?`<div class="sl done">✓<br>${FLAPS[k].join('-')}</div>`:slotHTML('flap'+k,FLAPS[k].join('-'))).join('')}</div></div>
+  <div class="card wide"><h4><img src="img/fren.webp" alt="">Frenler<small>Kaptan · sırayla · fren ${bv||0}</small></h4><div class="slots">${[0,1,2].map(k=>k<S.brakes?`<div class="sl done">✓<br>${BRAKES[k]}</div>`:slotHTML('brake'+k,String(BRAKES[k]))).join('')}</div></div>`}
+function renderMine(me){const m=$('mine');
+  if(S.status==='wait'){m.innerHTML=`<div class="brief"><h3>Ortak bekleniyor 💌</h3><p>Ortağın Pilotlar'ı açınca otomatik katılır.</p></div>`;msg('');return}
+  if(S.over){m.innerHTML='';msg(S.log?esc(S.log):'');return}
+  if(S.phase==='brief'){const ready=mode==='online'?S.ready[me]:0;
+    m.innerHTML=`<div class="brief"><h3>🎙️ Brifing · Tur ${S.round}${S.round===ROUNDS?' (İNİŞ!)':''}</h3><p>Şimdi konuşabilirsiniz: bu turda neyi hedefliyorsunuz? Zarlar atılınca telsiz susar 🤫</p>
+     ${mode==='online'?(ready?`<button class="btn" disabled>Hazırsın ✅ · ${nm(1-me)} bekleniyor</button>`:`<button class="btn pri" data-a="readyBtn">Hazırım, zarları at 🎲</button>`):`<button class="btn pri" data-a="readyBtn">Zarları at 🎲</button>`}</div>`;msg(S.log?esc(S.log):'');return}
+  if(mode==='local'&&cover){m.innerHTML=`<div class="cover"><div style="font-size:38px">🤫</div><b class="fd" style="font-size:17px">Telefonu ${nm(S.cur)}'e ver</b><span style="color:var(--mut);font-size:13px">Zarların gizli kalsın.</span><button class="btn pri" data-a="uncover">Ben ${nm(S.cur)}'im, göster</button></div>`;msg('');return}
+  const d=S.dice[me]||[];const mine=myTurn();
+  const stuck=mine&&!legalAny(S,me);
+  m.innerHTML=`<div class="my"><div class="hd"><span>${mode==='local'?`<b style="color:var(--c${me})">${nm(me)}</b> · `:''}Zarların (${ROLE[me]})</span><span class="silent">🤫 Telsiz sessizliği</span></div>
+   <div class="row">${d.map((x,k)=>dieHTML(sel===k?Math.max(1,Math.min(6,x.v+delta)):x.v,me,`${x.u?'u':''} ${sel===k?'sel':''}`,`data-k="${k}" style="--ds:${innerWidth>=1000?60:54}px"`)).join('')}</div>
+   ${mine&&sel>-1&&S.tea>0?`<div class="adj"><button data-a="adjD">−</button><span>Çay ile</span><b>${delta>0?'+':''}${delta}</b><span>(${S.tea} çay)</span><button data-a="adjU">+</button></div>`:''}
+   ${stuck?`<div class="adj"><button class="btn sm" style="width:auto" data-a="discardBtn">Zarı boşa ver</button></div>`:''}</div>`;
+  if(mine)msg(stuck?'Hiçbir zarın hiçbir yere uymuyor, birini boşa vermelisin.':sel<0?'Bir zarına dokun, sonra parlayan yere dokun.':'Parlayan yerlerden birine dokun.'+(left(S,me)<=mandLeft(S,me)?' <b style="color:#ff9aa4">Kalan zarların zorunlu yerlere (denge/motor) gitmeli!</b>':''));
+  else msg(`${nm(S.cur)} zar koyuyor… 🤫`)}
+function renderHist(){const h=S.hist||[];
+  $('hlist').innerHTML=h.length?h.slice().reverse().map(e=>`<li><img src="${imgOf(e.p)}" alt=""><span><span class="tn">${e.n}.</span>${esc(e.t)}</span></li>`).join(''):'<div class="empty">Henüz kayıt yok.</div>'}
+
+/* ---------- actions ---------- */
+function logMove(t,seat){S.log=t;S.hist=(S.hist||[]).concat([{p:seat,t,n:(S.hist||[]).length+1}]).slice(-150)}
+window.readyBtn=()=>{if(S.phase!=='brief'||S.status!=='play')return;const me=meSeat();
+  if(mode==='online'){S.ready[me]=1;if(!(S.ready[0]&&S.ready[1])){commit();return}}
+  roll(S);S.fx={n:((S.fx&&S.fx.n)||0)+1,t:'roll'};logMove(`Tur ${S.round}: zarlar atıldı, telsiz sessizliği başladı.`,0);sel=-1;delta=0;cover=mode==='local';lastViewer=S.cur;commit()};
+window.uncover=()=>{cover=false;render()};
+function selDie(k){const me=meSeat();if(!myTurn()){const el=document.querySelector(`.my .die[data-k="${k}"]`);el&&shake(el);return}const d=S.dice[me][k];if(!d||d.u)return;sel=sel===k?-1:k;delta=0;sfx('tick');renderDash(me);renderMine(me)}
+window.adjU=()=>{const d=S.dice[S.cur][sel];if(!d)return;if(delta<S.tea&&d.v+delta<6){delta++;sfx('tick');renderDash(S.cur);renderMine(S.cur)}};
+window.adjD=()=>{const d=S.dice[S.cur][sel];if(!d)return;if(-delta<S.tea&&d.v+delta>1){delta--;sfx('tick');renderDash(S.cur);renderMine(S.cur)}};
+const SLN={axis:'dengeye',eng:'motora',radio:'telsize',gear:'iniş takımına',flap:'kanatçığa',brake:'frene',tea:'çaya'};
+function doPlace(id){if(!myTurn()||sel<0)return;const seat=S.cur;const k=sel;const src=document.querySelector(`.my .die[data-k="${k}"]`);const sr=src&&src.getBoundingClientRect();
+  const ev=placeDie(S,seat,k,id,delta);if(!ev.ok){shake(document.querySelector(`[data-s="${id}"]`));sfx('no');return}
+  S.fx={n:((S.fx&&S.fx.n)||0)+1,t:'place',ev};localFx=S.fx.n;lastSrc=sr;
+  const nmS=S.P[seat].name;let t=`${nmS} ${ev.v} zarını ${SLN[id.replace(/\d/g,'')]} koydu${ev.delta?` (çay ${ev.delta>0?'+':''}${ev.delta})`:''}`;
+  if(ev.cleared!=null)t+=`, ${ev.cleared-S.pos+1}. karedeki uçağı kenara çekti`;else if(ev.miss!=null&&id.startsWith('radio'))t+=` (o karede uçak yoktu)`;
+  if(ev.speed!=null)t+=` · Hız ${ev.speed}${ev.move!=null?` → ${ev.move} kare ilerlendi`:''}`;
+  if(ev.tilt!=null)t+=` · Denge ${ev.tilt===0?'korundu':'kaydı'}`;
+  if(ev.crash)t+=' · '+{tilt:'UÇAK DENGEYİ KAYBETTİ!',collision:'ÇARPIŞMA! Önümüzde uçak vardı.',overshoot:'PİSTİ GEÇTİK!'}[ev.crash];
+  if(ev.next)t+=` · Tur bitti.`;if(ev.final)t+=S.win?' · İNİŞ BAŞARILI!':' · İniş başarısız.';
+  logMove(t,seat);sel=-1;delta=0;commit()}
+let lastSrc=null;
+window.discardBtn=()=>{const me=S.cur;const k=S.dice[me].findIndex(d=>!d.u);if(k<0)return;if(discard(S,me,k)){S.fx={n:((S.fx&&S.fx.n)||0)+1,t:'discard'};logMove(`${S.P[me].name} bir zarı boşa verdi.`,me);sel=-1;delta=0;commit()}};
+
+/* ---------- fx ---------- */
+function runFxIfNew(){const f=S.fx;if(!f||!f.n||f.n===prevFx)return;const isNew=f.n>prevFx;prevFx=f.n;if(!isNew)return;
+  if(f.t==='roll'){sfx('roll');if(!reduceM())document.querySelectorAll('.my .die').forEach((d,k)=>d.animate([{transform:'rotate(-200deg) scale(.4)',opacity:0},{transform:'rotate(20deg) scale(1.1)',opacity:1,offset:.7},{transform:'none'}],{duration:700,delay:k*90,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'both'}));
+    setTimeout(()=>banner('🤫 Telsiz sessizliği'),200);return}
+  if(f.t!=='place')return;const ev=f.ev;const el=document.querySelector(`[data-s="${ev.id}"]`)||null;
+  const mine=f.n===localFx&&lastSrc;
+  if(el&&!reduceM()){if(mine){const r=el.getBoundingClientRect();const fl=document.createElement('div');fl.className='fly';fl.innerHTML=dieHTML(ev.v,ev.seat,'','style="--ds:'+lastSrc.width+'px"');document.body.appendChild(fl);
+      fl.animate([{transform:`translate(${lastSrc.left}px,${lastSrc.top}px)`},{transform:`translate(${r.left+(r.width-lastSrc.width)/2}px,${r.top+(r.height-lastSrc.height)/2}px) scale(${r.width/lastSrc.width*.88})`}],{duration:380,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'}).onfinish=()=>{fl.remove();pulse(el)};el.style.visibility='hidden';setTimeout(()=>el.style.visibility='',380)}
+    else pulse(el)}
+  lastSrc=null;sfx('place');
+  const R=el&&el.getBoundingClientRect();
+  if(ev.tea)setTimeout(()=>{pop('+1 çay ☕',R,'#ffd166');sfx('tea')},300);
+  if(ev.gear||ev.flap||ev.brake)setTimeout(()=>{pop(ev.gear?'İniş takımı açıldı!':ev.flap?'Kanatçık açıldı!':'Fren hazır!',R,'#3ddc84');sfx('click')},300);
+  if(ev.cleared!=null){setTimeout(()=>{const t=document.querySelector(`.tc[data-t="${ev.cleared}"]`);if(t){pop('Uçak kenara çekildi ✈️',t.getBoundingClientRect(),'#9fc0ff')}sfx('whoosh')},350)}
+  if(ev.miss!=null&&ev.id.startsWith('radio'))setTimeout(()=>pop('Orada uçak yok',R,'#a9b0c8'),300);
+  if(ev.tilt!=null&&ev.tilt!==0&&!ev.crash)setTimeout(()=>{sfx('warn');pop(`Denge kaydı (${S.tilt})`,R,'#ffb36b')},400);
+  if(ev.move)setTimeout(()=>{sfx('engine');pop(`${ev.move} kare ilerledik!`,$('meP').getBoundingClientRect(),'#fff')},450);
+  if(ev.crash){setTimeout(()=>{sfx('crash');flash();const w=$('wrap');w.classList.remove('quake');void w.offsetWidth;w.classList.add('quake')},500)}
+  if(ev.final&&S.win)setTimeout(()=>{sfx('win');landAnim();confetti()},500);
+  if(ev.next)setTimeout(()=>{sfx('turn');banner(`Tur ${S.round}: brifing 🎙️`)},900);
+  if(!ev.crash&&!ev.next&&!ev.final&&mode==='online'&&isMine(S.cur)&&ev.seat!==S.cur)setTimeout(()=>sfx('turn'),500)}
+function pulse(el){if(!el||reduceM())return;el.animate([{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:350,easing:'cubic-bezier(.3,1.6,.5,1)'})}
+function landAnim(){if(reduceM())return;const p=$('meP');if(!p)return;p.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-30px) scale(1.4)',offset:.4},{transform:'translateY(0) scale(1)'}],{duration:1400,easing:'ease-in-out'})}
+function banner(t){if(reduceM())return;const b=document.createElement('div');b.className='banner';b.textContent=t;document.body.appendChild(b);
+  b.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:'translate(-50%,-50%) scale(1.08)',opacity:1,offset:.25},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.7},{transform:'translate(-50%,-90%) scale(.9)',opacity:0}],{duration:1400,fill:'both'}).onfinish=()=>b.remove()}
+function flash(){if(reduceM())return;const f=document.createElement('div');f.className='flash';document.body.appendChild(f);f.animate([{opacity:0},{opacity:1,offset:.15},{opacity:0}],{duration:1000}).onfinish=()=>f.remove()}
+function pop(text,r,col){if(reduceM()||!r)return;const p=document.createElement('div');p.className='pop';p.textContent=text;if(col)p.style.color=col;
+  p.style.left=(r.left+r.width/2-85)+'px';p.style.top=(r.top-8)+'px';document.body.appendChild(p);
+  p.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.2},{transform:'translateY(-44px) scale(1)',opacity:0}],{duration:1400,easing:'ease-out'}).onfinish=()=>p.remove()}
+function shake(el){if(!el||reduceM())return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function confetti(n=120){if(reduceM())return;const cols=['#4f8cff','#ff9f43','#ffd166','#3ddc84','#ff6fb7','#fff'];for(let k=0;k<n;k++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.background=cols[k%cols.length];document.body.appendChild(c);
+  c.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${(Math.random()-.5)*160}px,${innerHeight+40}px) rotate(${Math.random()*720}deg)`}],{duration:2200+Math.random()*1800,delay:Math.random()*600,fill:'both'}).onfinish=()=>c.remove()}}
+function endModal(){const why={tilt:'Uçak dengesini kaybetti 🌀',collision:'Önümüzdeki uçağa çarptık 💥',overshoot:'Pisti geçtik 🛫',landing:'İniş olmadı 😬'}[S.why];
+  openOv(`<div class="modal"><div class="heroes"><img src="${imgOf(0)}" alt=""><img src="${imgOf(1)}" alt=""></div>
+   <h2>${S.win?`${esc(S.ap)}'ya hoş geldiniz! 🛬`:why||'Uçuş bitti'}</h2>
+   ${S.win?`<p>Kaptan ${nm(0)} ve yardımcı pilot ${nm(1)} kusursuz bir iniş yaptı. Yolcular alkışlıyor 👏</p>`:S.fails&&S.fails.length?`<ul>${S.fails.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:`<p>${S.round}. turda düştük. Bir dahakine brifingde daha iyi plan 😉</p>`}
+   <div class="btns"><button class="btn pri" data-a="${mode==='online'?'rematch':'localAgain'}">Yeni uçuş ✈️</button><button class="btn" data-a="closeOv">Kokpite bak</button></div></div>`)}
+
+/* ---------- sound ---------- */
+let actx=null,muted=false;try{muted=localStorage.getItem('pl_mute')==='1'}catch(e){}
+function au(){if(muted)return null;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
+function tone(f,t0,d,type='sine',v=.16,f2){const a=au();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a.currentTime+t0+d);g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(v,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+function noise(t0,d,v=.12,fq=1800){const a=au();if(!a)return;const b=a.createBuffer(1,Math.max(1,a.sampleRate*d|0),a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=fq;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start(a.currentTime+t0)}
+function sfx(k){if(muted)return;
+  if(k==='roll'){for(let i=0;i<8;i++)noise(i*.06,.04,.18,1500+Math.random()*1500)}
+  else if(k==='place'){noise(0,.05,.16,900);tone(260,0,.08,'triangle',.08)}
+  else if(k==='tick')tone(900,0,.05,'sine',.06);
+  else if(k==='tea'){tone(1320,0,.12,'sine',.08);tone(1760,.08,.2,'sine',.07)}
+  else if(k==='click'){tone(600,0,.06,'square',.07);tone(900,.07,.12,'square',.06)}
+  else if(k==='whoosh'){noise(0,.5,.12,700);tone(400,0,.45,'sine',.05,120)}
+  else if(k==='warn'){tone(880,0,.15,'square',.06);tone(880,.22,.15,'square',.06)}
+  else if(k==='engine'){tone(90,0,.9,'sawtooth',.07,160)}
+  else if(k==='crash'){noise(0,1,.35,250);tone(140,0,1,'sawtooth',.12,40)}
+  else if(k==='turn'){tone(784,0,.2,'sine',.1);tone(1175,.1,.3,'sine',.08)}
+  else if(k==='no')tone(200,0,.18,'square',.06,140);
+  else if(k==='win'){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.12,.4,'square',.07))}
+  else if(k==='pop')tone(990,0,.07,'sine',.1)}
+window.toggleSound=()=>{muted=!muted;try{localStorage.setItem('pl_mute',muted?'1':'0')}catch(e){};$('sndb').textContent=muted?'🔇':'🔊';if(!muted)sfx('pop')};
+
+/* ---------- reactions (only in briefing) ---------- */
+const EMO=['👍','😂','😍','😱','🙏','❤️'];let rref=null,runsub=null;
+function renderReact(){$('react').innerHTML=S&&S.status==='play'&&S.phase==='brief'&&mode==='online'?EMO.map((e,k)=>`<button data-a="sendReact|${k}" aria-label="Tepki">${e}</button>`).join(''):''}
+function showEmo(e){sfx('pop');if(reduceM())return;const n=e==='❤️'?7:1;
+  for(let k=0;k<n;k++){const d=document.createElement('div');d.className='emo';d.textContent=e;d.style.left=(innerWidth/2-22+(Math.random()-.5)*160)+'px';d.style.top=(innerHeight*.7)+'px';document.body.appendChild(d);
+    d.animate([{transform:'translateY(0) scale(.3)',opacity:0},{transform:'translateY(-20px) scale(1.3)',opacity:1,offset:.2},{transform:`translateY(${-(160+Math.random()*80)}px)`,opacity:0}],{duration:1800,delay:k*120,fill:'both'}).onfinish=()=>d.remove()}}
+window.sendReact=k=>{const e=EMO[k];if(!e)return;showEmo(e);if(mode==='online'&&rref)rref.set({e,u:myId,t:Date.now()}).catch(()=>{})};
+window.toggleHist=()=>$('hist').classList.toggle('open');
+window.toggleAv=()=>{if(!S)return;const i=mySeat();if(i<0)return;const p=S.P[i];p.av=avOf(p)==='f'?'m':'f';myAv=p.av;try{localStorage.setItem('pl_av',myAv)}catch(e){};commit()};
+
+/* ---------- Supabase (site login) ---------- */
+const SBU="https://llnqzaxdjkapttfvtkvb.supabase.co",SBK="sb_publishable_xKML_pymAlxqcG8Mp8lLRA_s3cEyBUw",TBL="tas_loncasi";
+let sb=null,myName='';
+function gameRef(code){return{
+  async get(){const r=await sb.from(TBL).select('state,v').eq('code',code).maybeSingle();if(r.error)throw r.error;return r.data?{s:r.data.state,v:r.data.v}:null},
+  async set(d){const r=await sb.from(TBL).upsert({code,state:d.s,v:d.v,updated_at:new Date().toISOString()},{onConflict:'code'});if(r.error)throw r.error},
+  onSnapshot(cb){let live=true;this.get().then(d=>{if(live&&d)cb(d)}).catch(()=>{});
+    const ch=sb.channel('pl-'+code).on('postgres_changes',{event:'*',schema:'public',table:TBL,filter:'code=eq.'+code},p=>{const n=p.new;if(n&&n.state)cb({s:n.state,v:n.v})}).subscribe(st=>{if(st==='SUBSCRIBED')this.get().then(d=>{if(live&&d)cb(d)}).catch(()=>{})});
+    return()=>{live=false;sb.removeChannel(ch)}}}}
+function reactRef(code){let ch=null;return{
+  async set(d){if(ch)await ch.send({type:'broadcast',event:'r',payload:d})},
+  onSnapshot(cb){ch=sb.channel('plr-'+code,{config:{broadcast:{self:false}}}).on('broadcast',{event:'r'},m=>cb(m.payload)).subscribe();return()=>{sb.removeChannel(ch);ch=null}}}}
+async function afterLogin(user){myId=user.id;
+  try{const r=await sb.from('members').select('*');const m=(r.data||[]).find(x=>(x.email||'').toLowerCase()===(user.email||'').toLowerCase());if(m&&m.name)myName=m.name}catch(e){}
+  db=true}
+async function initSb(){try{
+  if(!window.supabase)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='../supabase.js';sc.onload=res;sc.onerror=rej;document.head.append(sc)});
+  sb=window.supabase.createClient(SBU,SBK,{auth:{persistSession:true,storageKey:'ba-sb',autoRefreshToken:true}});
+  const s=await sb.auth.getSession();if(s.data&&s.data.session)await afterLogin(s.data.session.user);
+}catch(e){}}
+let sbP=initSb();
+async function ready(){
+  if(db&&myId)return true;
+  openOv(`<div class="modal"><h2>Bağlanıyor…</h2><p>Sunucuya bağlanılıyor.</p></div>`);
+  await Promise.race([sbP,new Promise(r=>setTimeout(r,12000))]);
+  if(db&&myId)return true;
+  if(sb){showLogin();return false}
+  openOv(`<div class="modal"><h2>Bağlanılamadı</h2><p>Sunucuya ulaşılamadı. İnternetini kontrol edip tekrar dene.</p><div class="btns"><button class="btn" data-a="startScreen">Geri</button></div></div>`);return false}
+function showLogin(){
+  openOv(`<div class="modal"><h2>Giriş yap</h2><p>Birlikte oynamak için sitedeki hesabınla giriş yap.</p>
+  <form id="lgf"><input id="lgE" type="email" placeholder="E-posta" autocomplete="username"><input id="lgP" type="password" placeholder="Şifre" autocomplete="current-password">
+  <div class="btns"><button class="btn pri" type="submit">Giriş yap</button><button class="btn" type="button" data-a="startScreen">Geri</button></div><p id="lgM" style="margin-top:10px"></p></form></div>`);
+  $('lgf').addEventListener('submit',async e=>{e.preventDefault();$('lgM').textContent='Giriş yapılıyor…';
+    const r=await sb.auth.signInWithPassword({email:$('lgE').value.trim(),password:$('lgP').value});
+    if(r.error){$('lgM').textContent=/invalid|credential/i.test(r.error.message||'')?'E-posta ya da şifre yanlış.':'Olmadı, tekrar dene.';return}
+    await afterLogin(r.data.user);startScreen()})}
+function save(){if(mode!=='online'||!ref)return;S.v=(S.v||0)+1;const d={s:JSON.parse(JSON.stringify(S)),v:S.v};saveQ=saveQ.then(()=>ref.set(d)).catch(()=>msg('Kaydedilemedi, bağlantını kontrol et.'))}
+function commit(){save();render()}
+function listen(code){
+  if(unsub)try{unsub()}catch(e){};ref=gameRef(code);
+  unsub=ref.onSnapshot(d=>{const st=d.s;if(!st||st.game!=='pilot')return;if(S&&S.code===st.code&&st.v<S.v)return;if(S&&S.code===st.code&&st.v===S.v&&S.status===st.status)return;
+    const first=!S||S.code!==st.code;
+    /* both pressed ready at once: whoever sees both ready and no dice rolls */
+    S=st;if(!S.over)endShown=false;if(first)prevFx=S.fx?S.fx.n:0;
+    if(S.status==='play'&&S.phase==='brief'&&S.ready[0]&&S.ready[1]&&S.P[0].uid===myId){roll(S);S.fx={n:((S.fx&&S.fx.n)||0)+1,t:'roll'};logMove(`Tur ${S.round}: zarlar atıldı, telsiz sessizliği başladı.`,0);commit();return}
+    if(S.status==='play'&&$('ov').querySelector('.waitm'))closeOv();sel=-1;delta=0;render()});
+  if(runsub)try{runsub()}catch(e){};rref=reactRef(code);
+  runsub=rref.onSnapshot(d=>{if(!d||!d.e||d.u===myId||!S)return;if(EMO.includes(d.e))showEmo(d.e)});
+  try{history.replaceState(null,'','#oda-'+code.replace(/^PL-/,''))}catch(e){}}
+const roomKey=c=>'PL-'+c;
+const SHARED='BIZ';
+window.playUs=async()=>{started=true;if(!await ready())return;let d=null;try{d=await gameRef(roomKey(SHARED)).get()}catch(e){}
+  const st=d&&d.s;if(st&&st.game==='pilot'&&st.P&&(st.P.some(p=>p.uid===myId)||!st.P[1].uid)){await joinRoom(SHARED);return}await createRoom(SHARED)};
+window.newShared=()=>openOv(`<div class="modal"><h2>Yeni uçuş?</h2><p>Ortak uçuşunuz sıfırlanır. Uçuşu açan kaptan olur, diğeriniz açınca yardımcı pilot olarak katılır.</p><div class="btns"><button class="btn pri" data-a="newSharedGo">Evet, yeni uçuş</button><button class="btn" data-a="startScreen">Vazgeç</button></div></div>`);
+window.newSharedGo=async()=>{started=true;if(!await ready())return;await createRoom(SHARED)};
+async function autoUs(){await Promise.race([sbP,new Promise(r=>setTimeout(r,7000))]);if(!(db&&myId)||started||$('tsl'))return;
+  try{const d=await gameRef(roomKey(SHARED)).get();const st=d&&d.s;if(!st||st.game!=='pilot'||!st.P||started||$('tsl'))return;
+    if(st.P.some(p=>p.uid===myId)||(!st.P[1].uid&&st.status==='wait')){started=true;await joinRoom(SHARED)}}catch(e){}}
+window.createRoom=async(fixed)=>{started=true;const name=((($('nm')||{}).value||myName||'')).trim().slice(0,16)||'Kaptan';
+  if(!await ready())return;const code=typeof fixed==='string'&&fixed?fixed:SHARED;
+  mode='online';S=freshState(name,'');S.P[0].uid=myId;S.P[0].av=myAv||avOf({name});S.status='wait';S.code=code;endShown=false;prevFx=0;
+  listen(roomKey(code));try{S.v=1;await ref.set({s:JSON.parse(JSON.stringify(S)),v:S.v})}catch(e){openOv(`<div class="modal"><h2>Uçuş açılamadı</h2><p>Sunucuya kaydedilemedi (${esc((e&&(e.message||e.code))||'bağlantı hatası')}). Tekrar dene.</p><div class="btns"><button class="btn" data-a="startScreen">Geri</button></div></div>`);return}render();
+  openOv(`<div class="modal waitm"><div class="heroes"><img src="${imgOf(0)}" alt=""></div><h2>Kokpit hazır ✈️</h2><p>Kaptan sensin. Ortağın Pilotlar'ı açınca yardımcı pilot olarak katılır. Bu ekranı kapatabilirsin.</p><div class="btns"><button class="btn pri" data-a="closeOv">Tamam</button></div></div>`)};
+window.joinRoom=async(fixed)=>{started=true;const name=((($('nm')||{}).value||myName||'')).trim().slice(0,16)||'Yardımcı';const code=(typeof fixed==='string'&&fixed?fixed:SHARED).trim().toUpperCase();
+  if(!await ready())return;
+  const r=gameRef(roomKey(code));let d=null;for(let t=0;t<3&&!(d&&d.s);t++){try{d=await r.get()}catch(e){}if(!(d&&d.s))await new Promise(z=>setTimeout(z,900))}
+  if(!d||!d.s||d.s.game!=='pilot'){await createRoom(code);return}
+  const st=d.s;mode='online';endShown=false;
+  if(st.P.some(p=>p.uid===myId)){S=st;prevFx=S.fx?S.fx.n:0;listen(roomKey(code));closeOv();render();return}
+  if(st.P[1].uid){S=st;render();return}
+  st.P[1].uid=myId;st.P[1].name=name;st.P[1].av=myAv||avOf({name});st.status='play';st.v=(st.v||0)+1;
+  st.hist=[{p:1,t:`${name} yardımcı pilot koltuğuna oturdu. Rota: ${st.ap}.`,n:1}];st.log=st.hist[0].t;
+  try{await r.set({s:st,v:st.v})}catch(e){openOv(`<div class="modal"><h2>Katılamadın</h2><p>Bağlantını kontrol edip tekrar dene.</p><div class="btns"><button class="btn" data-a="startScreen">Geri</button></div></div>`);return}
+  S=st;prevFx=S.fx?S.fx.n:0;listen(roomKey(code));closeOv();render()};
+function againState(o){const s=freshState(o.P[0].name,o.P[1].name);[0,1].forEach(i=>{s.P[i].uid=o.P[i].uid;s.P[i].av=o.P[i].av});
+  s.games=(o.games||1)+1;s.wins=(o.wins||0)+(o.win?1:0);s.code=o.code;s.v=o.v;s.fx={n:((o.fx&&o.fx.n)||0)+1,t:'new'};
+  s.hist=[{p:0,t:`Yeni uçuş! Rota: ${s.ap}.`,n:1}];s.log=s.hist[0].t;return s}
+window.rematch=()=>{S=againState(S);endShown=false;closeOv();commit()};
+window.startLocal=()=>{started=true;mode='local';const a=(($('nm')||{}).value||'').trim().slice(0,16)||'Kaptan';
+  S=freshState(a,'Yardımcı');S.P[0].av=myAv||avOf({name:a});endShown=false;prevFx=0;closeOv();
+  openOv(`<div class="modal"><h2>Aynı telefonda</h2><p>Yardımcı pilotun adı:</p><input id="n2" maxlength="16" value="Beyza"><p style="font-size:12.5px">Zar koyarken telefonu birbirinize verirsiniz; ekran her seferinde kapanır.</p><div class="btns"><button class="btn pri" data-a="localBegin">Kalkış!</button></div></div>`)};
+window.localBegin=()=>{S.P[1].name=(($('n2')||{}).value||'Yardımcı').trim().slice(0,16)||'Yardımcı';S.P[1].av=S.P[0].av==='f'?'m':'f';S.log=`Rota: ${S.ap}. İyi uçuşlar!`;closeOv();render()};
+window.localAgain=()=>{S=againState(S);endShown=false;cover=false;lastViewer=-1;closeOv();render()};
+window.pickAv=v=>{myAv=v;try{localStorage.setItem('pl_av',v)}catch(e){};document.querySelectorAll('#avp button').forEach((b,k)=>b.classList.toggle('on',(k===0?'m':'f')===v))};
+window.startScreen=()=>{
+  openOv(`<div class="modal"><div class="heroes"><img src="img/kaptan.webp" alt=""><img src="img/yardimci.webp" alt=""></div><h2>Pilotlar</h2><p>Birlikte uçağı indiriyorsunuz! Her tur 4'er zarınızı sırayla kokpite koyarsınız ama <b>zar koyarken konuşmak yasak</b> 🤫 7 turda dengede, frenli ve pisti boş bir iniş yapın.</p>
+  <input id="nm" maxlength="16" placeholder="Adın" value="${esc(myName||'')}">
+  <div class="avpick" id="avp"><button class="${myAv==='m'?'on':''}" data-a="pickAv|m" aria-label="Erkek pilot"><img src="img/kaptan.webp" alt=""></button><button class="${myAv==='f'?'on':''}" data-a="pickAv|f" aria-label="Kadın pilot"><img src="img/yardimci.webp" alt=""></button></div>
+  <div class="btns"><button class="btn pri" data-a="playUs">💞 İkimiz uçalım</button></div><p style="font-size:12.5px;margin:8px 0 0;opacity:.85">Açık uçuşunuz varsa kaldığınız yerden devam eder; yoksa yeni uçuş açılır, diğeriniz girince başlar.</p><div class="btns" style="margin-top:8px"><button class="btn sm" data-a="newShared">🔄 Yeni uçuş başlat</button></div>
+  <div class="sep">çevrimdışı</div><div class="btns"><button class="btn" data-a="startLocal">Aynı telefonda</button></div></div>`)};
+
+/* ---------- tutorial ---------- */
+function tutSlides(){const D=(v,s)=>dieHTML(v,s,'','style="--ds:48px"');return[
+  ['Pilotlar ✈️','Kaptan (mavi zarlar) ve yardımcı pilot (turuncu zarlar) olarak uçağı <b>7 turda</b> havalimanına indiriyorsunuz.',`<img src="img/kaptan.webp" style="border-radius:16px"><img src="img/yardimci.webp" style="border-radius:16px">`],
+  ['Brifing ve sessizlik','Her tur önce <b>brifing</b>: telsizle plan yapın. Zarlar atılınca <b>telsiz susar</b> 🤫 Sırayla birer zar koyarsınız; ortağının zarlarını göremezsin!',`${D(3,0)}${D(5,1)}${D(6,0)}${D(2,1)}`],
+  ['Denge ve motorlar','Her tur ikiniz de <b>dengeye</b> ve <b>motora</b> birer zar koymak zorundasınız. Denge zarları farklıysa uçak yatar (3 = düşersiniz). Motor toplamı kaç kare ilerleyeceğinizi belirler.',`${D(4,0)}<span style="font-size:22px">=</span>${D(4,1)}`],
+  ['Pistteki uçaklar','Önünüzdeki karede uçak varken ilerlerseniz <b>çarpışırsınız</b>! <b>Telsize</b> zar koyup o kadar ilerideki uçağı kenara çekin (1 = bulunduğunuz kare).',`<img src="img/trafik.webp"><img src="img/ucak.webp" style="transform:rotate(90deg)">`],
+  ['İniş hazırlığı','Kaptan <b>iniş takımı</b> ve <b>frenleri</b>, yardımcı pilot <b>kanatçıkları</b> açar. Bunlar hızı ve freni değiştirir. <b>Çay</b> ☕ kazanıp zarları ±1 değiştirebilirsiniz.',`<img src="img/teker.webp"><img src="img/flap.webp"><img src="img/fren.webp"><img src="img/cay.webp">`],
+  ['İniş!','7. turda: havalimanında, pist boş, uçak düz, takım ve kanatçıklar açık, <b>motor toplamı frenden küçük</b> olmalı. Hepsi tamamsa yolcular alkışlar 👏',`<span style="font-size:60px">🛬</span>`]]}
+window.showTutorial=()=>{const sl=tutSlides();
+  openOv(`<div class="modal tut"><div class="tslides" id="tsl">${sl.map(([h,p,v])=>`<div class="tslide"><h2>${h}</h2><div class="tvis">${v}</div><p>${p}</p></div>`).join('')}</div>
+  <div class="dots" id="tdots">${sl.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>
+  <div class="tnav"><button class="btn" data-a="tutSkip" id="tprev">Atla</button><button class="btn pri" data-a="tutNext" id="tnext">İleri</button></div></div>`);
+  const box=$('tsl');const upd=()=>{const i=Math.round(box.scrollLeft/box.clientWidth),n=sl.length;[...$('tdots').children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    $('tprev').textContent=i?'Geri':'Atla';$('tprev').dataset.a=i?'tutPrev':'tutSkip';$('tnext').textContent=i===n-1?'Kalkışa geç':'İleri';$('tnext').dataset.a=i===n-1?'tutSkip':'tutNext'};
+  box.addEventListener('scroll',()=>{clearTimeout(box._t);box._t=setTimeout(upd,60)})};
+const tutGo=d=>{const b=$('tsl');if(!b)return;const i=Math.round(b.scrollLeft/b.clientWidth)+d;b.scrollTo({left:i*b.clientWidth,behavior:reduceM()?'auto':'smooth'})};
+window.tutNext=()=>tutGo(1);window.tutPrev=()=>tutGo(-1);
+window.tutSkip=()=>{try{localStorage.setItem('pl_tut','1')}catch(e){};if(started)closeOv();else startScreen();autoUs()};
+
+/* ---------- events ---------- */
+window.bgClose=()=>{};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.btn');if(b&&!b.disabled&&!reduceM()){const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2;const sp=document.createElement('span');sp.className='rip';sp.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)}});
+document.addEventListener('click',e=>{
+  const dd=e.target.closest('.my .die[data-k]');if(dd){selDie(+dd.dataset.k);return}
+  const sl=e.target.closest('[data-s]');if(sl){if(sl.classList.contains('can'))doPlace(sl.dataset.s);else if(myTurn()&&sel>-1){shake(sl);sfx('no')}return}
+  const el=e.target.closest('[data-a]');if(!el||el.disabled)return;
+  const [fn,...args]=el.dataset.a.split('|');
+  if(fn==='bgClose'){if(e.target===el&&!$('tsl')&&!$('ov').querySelector('#lgf'))closeOv();return}
+  const f=window[fn];if(typeof f!=='function')return;e.stopPropagation();f(...args)});
+document.addEventListener('keydown',e=>{
+  if((e.target.closest&&e.target.closest('input'))||e.metaKey||e.ctrlKey||e.altKey)return;
+  const ov=!!$('ov').firstElementChild;
+  if($('tsl')){if(e.key==='ArrowRight')tutNext();if(e.key==='ArrowLeft')tutPrev()}
+  if(e.key==='Escape'){if(sel>-1){sel=-1;delta=0;render();return}if(ov&&!$('tsl'))closeOv();return}
+  if(ov)return;const k=e.key.toLowerCase();if(k==='m'){toggleSound();return}
+  if(/^[1-4]$/.test(k)){selDie(+k-1);return}
+  if(e.key==='ArrowRight'&&sel>-1)adjU();if(e.key==='ArrowLeft'&&sel>-1)adjD()});
+
+const VXG='pilot';
+/* ---------- telsiz: bas konuş ---------- */
+const VX={ch:null,key:'',rec:null,parts:[],t0:0,tick:null,stopAt:null,want:false,busy:false,stream:null,last:null,lastP:null,au:null,unlocked:false};
+const VXMAX=15000;
+(function vxInit(){
+  const st=document.createElement('style');st.textContent=`
+#vxb{position:fixed;z-index:9000;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.55);
+ background:radial-gradient(circle at 35% 30%,#ff9ac4,#e8407f 60%,#a3164f);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;
+ box-shadow:0 8px 24px rgba(232,64,127,.45),inset 0 -3px 8px rgba(0,0,0,.25);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:transform .15s}
+#vxb:active{transform:scale(.94)}
+#vxb .vxr{position:absolute;inset:-6px;border-radius:50%;pointer-events:none}
+#vxb.rec{background:radial-gradient(circle at 35% 30%,#ff8a8a,#e5252a 60%,#8f0d10);animation:vxpulse 1s ease-in-out infinite}
+#vxb.rec .vxr{background:conic-gradient(#fff var(--p,0%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 31px,#000 32px);mask:radial-gradient(circle,transparent 31px,#000 32px)}
+@keyframes vxpulse{50%{box-shadow:0 0 0 14px rgba(229,37,42,.18),0 8px 24px rgba(229,37,42,.5)}}
+#vxl{position:fixed;z-index:9000;left:80px;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);background:rgba(20,10,30,.88);color:#fff;font:600 13px/1 system-ui,sans-serif;
+ padding:8px 12px;border-radius:999px;pointer-events:none;opacity:0;transform:translateX(-6px);transition:.2s;white-space:nowrap}
+#vxl.on{opacity:1;transform:none}
+#vxq{position:fixed;z-index:9000;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.5);
+ background:#2b1f4a;color:#fff;font-size:18px;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#vxq.on{display:flex;animation:vxin .3s ease-out}
+#vxm{position:fixed;z-index:9001;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);
+ display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;background:linear-gradient(135deg,#ff5f9e,#8b5cf6);color:#fff;
+ font:700 14px/1.1 system-ui,sans-serif;box-shadow:0 10px 30px rgba(139,92,246,.45);cursor:pointer;max-width:92vw;opacity:0;visibility:hidden}
+#vxm.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+#vxm svg.vxa{width:40px;height:40px;border-radius:50%;background:#fff;flex:none}
+#vxm.play svg.vxa{animation:vxwob .35s ease-in-out infinite alternate}
+#vxm .vxw{display:flex;gap:3px;align-items:center;height:22px}
+#vxm .vxw i{width:4px;height:6px;border-radius:2px;background:#fff;opacity:.9}
+#vxm.play .vxw i{animation:vxbar .6s ease-in-out infinite}
+#vxm .vxw i:nth-child(2){animation-delay:.1s}#vxm .vxw i:nth-child(3){animation-delay:.2s}#vxm .vxw i:nth-child(4){animation-delay:.3s}#vxm .vxw i:nth-child(5){animation-delay:.15s}
+#vxm small{display:block;font-weight:500;opacity:.85;font-size:11px;margin-top:2px}
+@keyframes vxbar{0%,100%{height:5px}50%{height:22px}}
+@keyframes vxwob{from{transform:rotate(-7deg) scale(1)}to{transform:rotate(7deg) scale(1.08)}}
+@keyframes vxin{from{transform:scale(.3);opacity:0}}
+@media (max-width:899px){html.vxpad body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 86px)!important}}
+@media (min-width:900px){#vxb{left:22px;bottom:22px}#vxl{left:90px;bottom:36px}#vxq{left:30px;right:auto;bottom:88px}}
+@media (prefers-reduced-motion:reduce){#vxb.rec,#vxm.play svg.vxa,#vxm.play .vxw i{animation:none}}`;
+  document.head.appendChild(st);
+  const b=document.createElement('div');b.id='vxb';b.style.display='none';b.setAttribute('role','button');b.setAttribute('aria-label','Bas konuş');b.title='Bas konuş (V tuşu)';
+  b.innerHTML='<span class="vxr"></span>🎙️';document.body.appendChild(b);
+  const l=document.createElement('div');l.id='vxl';document.body.appendChild(l);
+  const q=document.createElement('div');q.id='vxq';q.title='Son sesi tekrar dinle';q.textContent='🔁';document.body.appendChild(q);
+  const m=document.createElement('div');m.id='vxm';document.body.appendChild(m);
+  const down=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}vxStart()};
+  const up=e=>{e.preventDefault();vxStop()};
+  b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  q.addEventListener('click',()=>{if(VX.last)vxPlay(VX.last,VX.lastP)});
+  m.addEventListener('click',()=>{if(VX.last)vxPlay(VX.last,VX.lastP)});
+  const typing=t=>t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable);
+  addEventListener('keydown',e=>{if((e.key==='v'||e.key==='V')&&!e.repeat&&!typing(e.target)&&b.style.display!=='none'){e.preventDefault();e.stopImmediatePropagation();vxStart()}},true);
+  addEventListener('keyup',e=>{if(e.key==='v'||e.key==='V'){if(VX.want||VX.rec)vxStop()}},true);
+  const unlock=()=>{if(VX.unlocked)return;VX.unlocked=true;VX.au=new Audio();VX.au.playsInline=true;
+    VX.au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';VX.au.play().catch(()=>{})};
+  addEventListener('pointerdown',unlock,{capture:true,passive:true});addEventListener('keydown',unlock,{capture:true});
+  setInterval(vxEnsure,1000);
+})();
+function vxLbl(t,ms){const l=document.getElementById('vxl');l.textContent=t;l.classList.add('on');clearTimeout(vxLbl.t);if(ms)vxLbl.t=setTimeout(()=>l.classList.remove('on'),ms)}
+function vxEnsure(){
+  const ok=!(window.vxBlock&&window.vxBlock())&&mode==='online'&&S&&S.code&&sb&&myId&&S.P&&S.P.some(p=>p.uid===myId)&&S.P.every(p=>p.uid);
+  const b=document.getElementById('vxb');if(b)b.style.display=ok?'flex':'none';const de=document.documentElement;if(!ok)de.classList.remove('vxpad');else if(!de.classList.contains('vxpad')&&de.scrollHeight>innerHeight+4)de.classList.add('vxpad');
+  if(!ok){if(VX.rec)vxStop(true);return}
+  const key='vox-'+VXG+'-'+S.code;if(VX.key===key&&VX.ch)return;
+  if(VX.ch)try{sb.removeChannel(VX.ch)}catch(e){}
+  VX.key=key;VX.ch=sb.channel(key,{config:{broadcast:{self:false}}}).on('broadcast',{event:'v'},m=>vxGot(m.payload)).subscribe();
+}
+function vxMime(){const c=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'];
+  if(!window.MediaRecorder)return null;for(const t of c)try{if(MediaRecorder.isTypeSupported(t))return t}catch(e){}return ''}
+async function vxStart(){
+  if(VX.busy||VX.rec)return;VX.want=true;
+  const mt=vxMime();if(mt===null){vxLbl('Bu tarayıcı ses kaydını desteklemiyor 😕',2500);return}
+  VX.busy=true;
+  try{VX.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){VX.busy=false;VX.want=false;vxLbl('Mikrofon izni gerekli 🎙️',2800);return}
+  VX.busy=false;
+  if(!VX.want){vxKill();return}
+  try{VX.rec=new MediaRecorder(VX.stream,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000})}catch(e){VX.rec=new MediaRecorder(VX.stream)}
+  VX.parts=[];VX.rec.ondataavailable=e=>{if(e.data&&e.data.size)VX.parts.push(e.data)};
+  VX.rec.onstop=vxDone;VX.rec.start();VX.t0=Date.now();
+  const b=document.getElementById('vxb');b.classList.add('rec');try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+  VX.tick=setInterval(()=>{const el=Date.now()-VX.t0;b.style.setProperty('--p',Math.min(100,el/VXMAX*100)+'%');
+    vxLbl('🔴 Konuşuyorsun… '+Math.max(0,Math.ceil((VXMAX-el)/1000))+' sn');if(el>=VXMAX)vxStop()},100);
+}
+function vxKill(){if(VX.stream){VX.stream.getTracks().forEach(t=>t.stop());VX.stream=null}}
+function vxStop(cancel){VX.want=false;if(!VX.rec)return;clearInterval(VX.tick);
+  const b=document.getElementById('vxb');b.classList.remove('rec');b.style.setProperty('--p','0%');
+  vxLbl(cancel?'':'⏳ Hazırlanıyor…',cancel?1:0);VX.cancel=!!cancel;try{VX.rec.state!=='inactive'&&VX.rec.stop()}catch(e){vxDone()}}
+async function vxDone(){
+  const rec=VX.rec;VX.rec=null;vxKill();const dur=Date.now()-VX.t0;
+  if(VX.cancel){VX.cancel=false;return}
+  if(dur<450){vxLbl('Çok kısa — basılı tutup konuş 🙂',2000);return}
+  const blob=new Blob(VX.parts,{type:(rec&&rec.mimeType)||'audio/webm'});VX.parts=[];
+  const a=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=()=>r('');f.readAsDataURL(blob)});
+  if(!a){vxLbl('Ses gönderilemedi 😕',2200);return}
+  if(a.length>230000){vxLbl('Ses çok uzun oldu, daha kısa dene',2500);return}
+  if(!VX.ch){vxLbl('Bağlantı yok, tekrar dene',2200);return}
+  vxLbl('📨 Gönderiliyor…');
+  try{const r=await VX.ch.send({type:'broadcast',event:'v',payload:{u:myId,m:blob.type,a,d:dur,id:Date.now()}});
+    vxLbl(r==='ok'||r===undefined?'✓ Gönderildi':'Gönderilemedi, tekrar dene',1800)}catch(e){vxLbl('Gönderilemedi, tekrar dene',2200)}
+}
+function vxGot(p){
+  if(!p||!p.a||p.u===myId)return;
+  try{const bin=atob(p.a),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([u8],{type:p.m||'audio/webm'}));
+    if(VX.last)try{URL.revokeObjectURL(VX.last)}catch(e){}
+    VX.last=url;const seat=S&&S.P?S.P.findIndex(x=>x.uid===p.u):-1;VX.lastP=seat>-1?S.P[seat]:{name:'Rakip'};
+    document.getElementById('vxq').classList.add('on');vxPlay(url,VX.lastP)}catch(e){}
+}
+function vxShow(pl,txt,sub,play){const m=document.getElementById('vxm');
+  m.innerHTML=`<svg class="vxa" viewBox="0 0 64 64"><use href="#av-${avOf(pl||{})}"/></svg><div><div>${txt}</div><small>${sub}</small></div><div class="vxw"><i></i><i></i><i></i><i></i><i></i></div>`;
+  m.classList.add('on');m.classList.toggle('play',!!play);clearTimeout(vxShow.t)}
+function vxHide(ms){clearTimeout(vxShow.t);vxShow.t=setTimeout(()=>{const m=document.getElementById('vxm');m.classList.remove('on','play')},ms)}
+function vxPlay(url,pl){
+  const nm=esc((pl&&pl.name)||'Rakip');
+  const au=VX.au||(VX.au=new Audio());au.playsInline=true;au.src=url;
+  au.onended=()=>{vxShow(pl,'🔊 '+nm,'Tekrar dinlemek için dokun',false);vxHide(4000)};
+  au.play().then(()=>{vxShow(pl,'🔊 '+nm+' konuşuyor',"Telsiz",true)}).catch(()=>{vxShow(pl,'▶️ '+nm+' sesli mesaj gönderdi','Dinlemek için dokun',false);vxHide(15000)});
+}
+
+let _outJ=0;function outsider(){if(!(mode==='online'&&S&&myId&&S.P&&!S.P.some(p=>p.uid===myId)))return false;
+  if(!S.P[1].uid&&S.status==='wait'){if(!_outJ){_outJ=1;setTimeout(()=>{joinRoom(S.code).finally(()=>{_outJ=0})},0)}return true}
+  if(!document.getElementById('outsd'))openOv('<div id="outsd" style="text-align:center"><h2>Bu oyunda değilsin 🙈</h2><p>Bu masada iki oyuncu zaten oturuyor ('+S.P.map(p=>p.name).join(' & ')+'). Kendi hesabınla yeni bir ortak oyun başlatabilirsin.</p><button class="btn" data-a="newSharedGo">🔄 Yeni oyun başlat</button></div>');
+  return true}
+
+/* ---------- boot ---------- */
+window.__pl=()=>({S,placeDie,slotOk,SLOTS,roll});
+S=freshState('Kaptan','Yardımcı');S.status='wait';mode='local';render();try{$('sndb').textContent=muted?'🔇':'🔊'}catch(e){}
+try{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Inter:wght@500;700;800&display=swap';document.head.appendChild(l)}catch(e){}
+{let seen=null;try{seen=localStorage.getItem('pl_tut')}catch(e){};if(seen||/^#oda-/.test(location.hash))startScreen();else showTutorial();autoUs()}
+}
+</script>
+</body>
+</html>
