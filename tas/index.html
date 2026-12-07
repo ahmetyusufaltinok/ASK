@@ -594,8 +594,8 @@ const VXMAX=15000;
 #vxq.on{display:flex;animation:vxin .3s ease-out}
 #vxm{position:fixed;z-index:9001;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translate(-50%,-140%);transition:transform .35s cubic-bezier(.2,1.4,.4,1);
  display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:999px;background:linear-gradient(135deg,#ff5f9e,#8b5cf6);color:#fff;
- font:700 14px/1.1 system-ui,sans-serif;box-shadow:0 10px 30px rgba(139,92,246,.45);cursor:pointer;max-width:92vw}
-#vxm.on{transform:translate(-50%,0)}
+ font:700 14px/1.1 system-ui,sans-serif;box-shadow:0 10px 30px rgba(139,92,246,.45);cursor:pointer;max-width:92vw;opacity:0;visibility:hidden}
+#vxm.on{transform:translate(-50%,0);opacity:1;visibility:visible}
 #vxm svg.vxa{width:40px;height:40px;border-radius:50%;background:#fff;flex:none}
 #vxm.play svg.vxa{animation:vxwob .35s ease-in-out infinite alternate}
 #vxm .vxw{display:flex;gap:3px;align-items:center;height:22px}
