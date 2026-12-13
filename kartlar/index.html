@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121014">
+<title>Utanmaz Kartlar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
+<script src="/supabase.js"></script>
+<style>
+:root{
+  --bg:#121014; --bg2:#1c1820; --felt1:#2a1622; --felt2:#120d12;
+  --pink:#ff2e6e; --pink2:#ff6f9b; --gold:#ffc94a; --mint:#3ee6b0;
+  --text:#f5eff3; --muted:#a59aa3; --line:rgba(255,255,255,.09);
+  --cardW:200px; --cardH:270px; --r:16px;
+  --font:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --display:'Archivo Black','Inter',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden}
+body{
+  background:
+    radial-gradient(1200px 700px at 50% 38%, var(--felt1) 0%, var(--felt2) 60%, #0a080b 100%);
+}
+body::before{ /* grain */
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;z-index:0;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+button{font-family:inherit;cursor:pointer;border:0}
+.hidden{display:none!important}
+
+/* ---------- TOP BAR ---------- */
+#top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(#0d0a0ecc,#0d0a0e00)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:18px;letter-spacing:.5px;white-space:nowrap}
+.logo .stack{position:relative;width:28px;height:34px}
+.logo .stack i{position:absolute;inset:0;border-radius:5px;border:2px solid #fff}
+.logo .stack i:nth-child(1){background:#000;transform:rotate(-14deg) translateX(-4px)}
+.logo .stack i:nth-child(2){background:#fff;transform:rotate(8deg) translateX(4px)}
+.logo b{color:var(--pink)}
+.scores{margin-left:auto;display:flex;gap:8px;align-items:center}
+.chip{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-weight:700;font-size:14px;transition:.3s}
+.chip.me{border-color:rgba(255,46,110,.5);background:rgba(255,46,110,.12)}
+.chip.judge{box-shadow:0 0 0 2px var(--gold) inset}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:13px;color:#000}
+.av.a{background:linear-gradient(135deg,#7ad7ff,#4f8bff)} .av.b{background:linear-gradient(135deg,#ff9ac0,#ff2e6e)}
+.chip .pt{font-family:var(--display);font-size:16px;min-width:14px;text-align:center}
+.chip .pt.bump{animation:bump .7s}
+@keyframes bump{30%{transform:scale(1.8);color:var(--gold)}}
+.crown{font-size:13px}
+.target{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.iconbtn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:#fff;font-size:18px;display:grid;place-items:center}
+.iconbtn:hover{background:rgba(255,255,255,.13)}
+
+/* ---------- TABLE ---------- */
+#table{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px 300px;z-index:1}
+#status{font-weight:800;font-size:15px;color:var(--muted);margin-bottom:18px;text-align:center;min-height:22px;letter-spacing:.2px}
+#status em{font-style:normal;color:var(--text)}
+.dots::after{content:"";animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+#board{display:flex;align-items:center;gap:28px;perspective:1400px}
+.slots{display:flex;gap:18px}
+
+/* ---------- CARDS ---------- */
+.card{width:var(--cardW);height:var(--cardH);border-radius:var(--r);padding:18px 18px 14px;position:relative;
+  font-weight:800;font-size:19px;line-height:1.22;letter-spacing:-.2px;display:flex;flex-direction:column;
+  box-shadow:0 18px 40px rgba(0,0,0,.45),0 2px 0 rgba(255,255,255,.05) inset;user-select:none;flex:none}
+.card .txt{flex:1;overflow-wrap:break-word;hyphens:auto}
+.card .foot{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.3px;opacity:.75}
+.card .foot .mini{width:11px;height:13px;position:relative}
+.card .foot .mini::before,.card .foot .mini::after{content:"";position:absolute;inset:0;border-radius:2px;border:1.5px solid currentColor}
+.card .foot .mini::before{transform:rotate(-12deg)} .card .foot .mini::after{transform:rotate(10deg) translateX(3px);background:currentColor}
+.card.black{background:linear-gradient(160deg,#1d1b1e,#050505);color:#fff;border:1px solid #2c2a2e}
+.card.white{background:linear-gradient(160deg,#ffffff,#ece8ea);color:#111}
+.card.black .blank{display:inline-block;min-width:70px;border-bottom:3px solid #fff;transform:translateY(-4px)}
+.card.black u{text-decoration:none;color:var(--pink2);border-bottom:3px solid var(--pink);}
+.card.big{--cardW:250px;--cardH:340px;font-size:24px}
+.card .tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:99px;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.card .corner{position:absolute;top:10px;right:12px;font-family:var(--display);font-size:13px;opacity:.35}
+.card.custom{background:linear-gradient(160deg,#fff7fb,#ffe3ee)}
+.card.custom .foot{color:var(--pink)}
+
+/* flip */
+.flip{width:var(--cardW);height:var(--cardH);perspective:1200px;flex:none;position:relative}
+.flip .inner{position:absolute;inset:0;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .face.front{transform:rotateY(180deg)}
+.back{height:100%;background:#fff;border-radius:var(--r);display:grid;place-items:center;box-shadow:0 18px 40px rgba(0,0,0,.45);
+  background-image:repeating-linear-gradient(45deg,#f3f0f1 0 10px,#fff 10px 20px)}
+.back .bl{font-family:var(--display);font-size:22px;line-height:1;color:#111;text-align:center;transform:rotate(-8deg)}
+.back .bl b{color:var(--pink);display:block}
+.back.dark{background:#0b0a0b;background-image:repeating-linear-gradient(45deg,#141214 0 10px,#0b0a0b 10px 20px)}
+.back.dark .bl{color:#fff}
+.slot{width:var(--cardW);height:var(--cardH);border-radius:var(--r);border:2px dashed rgba(255,255,255,.22);display:grid;place-items:center;color:var(--muted);font-weight:800;font-size:14px;text-align:center;padding:20px;flex:none}
+.pickable{cursor:pointer;transition:transform .25s, box-shadow .25s}
+.pickable:hover{transform:translateY(-6px)}
+.flip.sel .face.front .card{box-shadow:0 0 0 4px var(--pink),0 22px 50px rgba(255,46,110,.35)}
+.letter{position:absolute;bottom:-34px;left:50%;transform:translateX(-50%);font-family:var(--display);color:var(--muted);font-size:14px}
+
+/* ---------- HAND ---------- */
+#handWrap{position:fixed;left:0;right:0;bottom:0;z-index:5;padding-bottom:env(safe-area-inset-bottom);pointer-events:none}
+#actions{position:relative;z-index:100;display:flex;justify-content:center;gap:10px;margin-bottom:12px;pointer-events:auto;flex-wrap:wrap;padding:0 12px}
+.btn{padding:13px 20px;border-radius:14px;font-weight:900;font-size:15px;color:#fff;background:rgba(255,255,255,.09);border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px;transition:.2s}
+.btn:hover{background:rgba(255,255,255,.15)}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.primary{background:linear-gradient(135deg,var(--pink),#ff5a3c);border:0;box-shadow:0 10px 30px rgba(255,46,110,.4)}
+.btn.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn.gold{background:linear-gradient(135deg,#ffd76a,#ff9f2e);color:#1a1000;border:0;box-shadow:0 10px 30px rgba(255,180,50,.35)}
+.btn small{opacity:.7;font-weight:800}
+#hand{position:relative;height:250px;pointer-events:auto;display:flex;justify-content:center}
+#hand .hc{position:absolute;bottom:-40px;transition:transform .35s cubic-bezier(.2,.8,.2,1), translate .25s, box-shadow .3s;transform-origin:50% 120%;cursor:pointer}
+@media (hover:hover){#hand:not(.dim) .hc:not(.sel):hover{translate:0 -34px}}
+#hand.dim .hc{filter:saturate(.6) brightness(.75);cursor:default}
+#hand .hc.sel{box-shadow:0 0 0 4px var(--pink),0 30px 60px rgba(255,46,110,.35)}
+#hand .hc .card{font-size:17px}
+.deal{animation:deal .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes deal{from{opacity:0;translate:0 200px;rotate:12deg}}
+
+/* enter animations */
+.enter-black{animation:blackIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes blackIn{from{opacity:0;transform:translateY(-60px) rotate(-10deg) scale(.8)}}
+.enter-slot{animation:slotIn .6s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slotIn{from{opacity:0;transform:translateX(80px) rotate(10deg)}}
+
+/* ---------- OVERLAYS ---------- */
+.ov{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,6,9,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.panel{background:linear-gradient(170deg,#211c22,#141115);border:1px solid var(--line);border-radius:24px;padding:28px;max-width:520px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.6);max-height:88vh;overflow:auto}
+.panel h2{font-family:var(--display);margin:0 0 6px;font-size:26px}
+.panel p{color:var(--muted);line-height:1.55;margin:8px 0}
+.panel .row{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+
+/* who */
+#who{z-index:45}
+#who .pick{flex:1;min-width:160px;padding:22px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#fff;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:900;font-size:18px;transition:.2s}
+#who .pick:hover{transform:translateY(-4px);border-color:var(--pink)}
+#who .pick .av{width:64px;height:64px;font-size:26px}
+
+/* hero (lobby) */
+.hero{text-align:center}
+.hero .cards3{position:relative;height:210px;margin:6px auto 10px;width:280px}
+.hero .cards3 .card{position:absolute;left:50%;top:10px;--cardW:140px;--cardH:190px;font-size:14px;padding:14px}
+.hero .cards3 .card:nth-child(1){transform:translateX(-120%) rotate(-14deg)}
+.hero .cards3 .card:nth-child(2){transform:translateX(-50%) translateY(-8px);z-index:2}
+.hero .cards3 .card:nth-child(3){transform:translateX(20%) rotate(13deg)}
+.hero h1{font-family:var(--display);font-size:40px;line-height:1;margin:10px 0 4px;letter-spacing:.5px}
+.hero h1 b{color:var(--pink)}
+.hero .sub{color:var(--muted);font-weight:700}
+
+/* reveal */
+#reveal .stage{display:flex;flex-direction:column;align-items:center;gap:22px;max-width:760px;width:100%}
+#reveal .headline{font-family:var(--display);font-size:30px;text-align:center;line-height:1.1}
+#reveal .headline .w{color:var(--gold)}
+#reveal .duo{display:flex;gap:22px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+#reveal .duo .card{--cardW:180px;--cardH:240px;font-size:16px}
+#reveal .card.winner{box-shadow:0 0 0 4px var(--gold),0 0 60px rgba(255,201,74,.5);animation:win 1s .2s both}
+@keyframes win{0%{transform:scale(.9)}50%{transform:scale(1.08) rotate(-2deg)}100%{transform:scale(1.04) rotate(-2deg)}}
+#reveal .card.loser{opacity:.5;transform:scale(.92)}
+.sentence{background:#0b0a0b;border:1px solid #2c2a2e;border-radius:18px;padding:22px 24px;font-weight:900;font-size:22px;line-height:1.3;text-align:center;max-width:620px;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .6s cubic-bezier(.2,.8,.2,1) both}
+.sentence u{text-decoration:none;color:var(--pink2);border-bottom:3px solid var(--pink)}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+.bot-face{font-size:64px;animation:wob 1s infinite alternate}
+@keyframes wob{to{transform:rotate(12deg) scale(1.1)}}
+
+/* drawer */
+#drawer .panel{max-width:560px}
+.tabs{display:flex;gap:6px;margin:14px 0}
+.tabs button{flex:1;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--muted);font-weight:900;border:1px solid var(--line)}
+.tabs button.on{background:rgba(255,46,110,.15);color:#fff;border-color:rgba(255,46,110,.5)}
+.loglist{display:flex;flex-direction:column;gap:10px}
+.logitem{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-weight:800;line-height:1.35}
+.logitem u{text-decoration:none;color:var(--pink2)}
+.logitem .meta{font-size:12px;color:var(--muted);margin-top:6px;font-weight:700}
+.rules li{margin:8px 0;color:#ddd;line-height:1.5}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);font-weight:800}
+.menu-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+
+/* custom write */
+textarea{width:100%;min-height:150px;resize:none;border-radius:16px;border:0;padding:18px;font-family:var(--font);font-weight:800;font-size:20px;line-height:1.25;background:#fff;color:#111;outline:none;box-shadow:0 0 0 3px rgba(255,46,110,.4)}
+.counter{text-align:right;font-size:12px;color:var(--muted);font-weight:700;margin-top:6px}
+
+/* over */
+.trophy{font-size:84px;text-align:center;animation:wob 1.2s infinite alternate}
+.final{display:flex;justify-content:center;gap:30px;margin:14px 0}
+.final div{text-align:center;font-weight:900}
+.final .n{font-family:var(--display);font-size:44px}
+
+/* toast */
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%) translateY(-20px);opacity:0;z-index:60;background:#fff;color:#111;font-weight:900;padding:12px 18px;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.4);transition:.35s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#testBadge{position:fixed;left:12px;bottom:12px;z-index:30;background:var(--gold);color:#000;font-weight:900;font-size:11px;padding:6px 10px;border-radius:8px;letter-spacing:.4px}
+#conn{width:8px;height:8px;border-radius:50%;background:#555;display:inline-block;margin-left:4px}
+#conn.ok{background:var(--mint);box-shadow:0 0 10px var(--mint)}
+canvas#fx{position:fixed;inset:0;z-index:50;pointer-events:none}
+
+/* ---------- MOBILE ---------- */
+@media (max-width: 760px){
+  :root{--cardW:150px;--cardH:205px}
+  .logo span.t{display:none}
+  .chip{padding:4px 10px 4px 4px;font-size:13px}
+  .chip .nm{display:none}
+  .target{display:none}
+  #table{justify-content:flex-start;padding:78px 14px 290px;overflow:auto}
+  #board{flex-direction:column;gap:16px}
+  .card.big{--cardW:min(84vw,330px);--cardH:auto;min-height:170px;font-size:21px}
+  .card{font-size:16px;padding:14px 14px 12px}
+  .slots{gap:12px}
+  .slots.pickslots{display:none}
+  #hand{height:auto;overflow-x:auto;justify-content:flex-start;padding:14px 16px 18px;gap:10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  #hand::-webkit-scrollbar{display:none}
+  #hand .hc{position:relative;bottom:auto;transform:none!important;scroll-snap-align:center;flex:none}
+  #hand .hc .card{--cardW:150px;--cardH:200px;font-size:15px}
+  #hand .hc.sel{transform:translateY(-10px)!important}
+  #handWrap{background:linear-gradient(#0d0a0e00,#0d0a0eee 30%)}
+  .btn{padding:12px 14px;font-size:14px}
+  #reveal .duo .card{--cardW:140px;--cardH:190px;font-size:14px}
+  #reveal .headline{font-size:22px}
+  .sentence{font-size:18px;padding:16px}
+  .hero h1{font-size:32px}
+}
+@media (max-height:700px) and (min-width:761px){
+  :root{--cardW:170px;--cardH:230px}
+  .card.big{--cardW:210px;--cardH:285px;font-size:21px}
+  #table{padding-bottom:260px}
+  #hand{height:220px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================== AYARLAR ================== -->
+<script>
+const CONFIG = {
+  SUPABASE_URL: "https://llnqzaxdjkapttfvtkvb.supabase.co",   // boş bırakılırsa TEST MODU
+  SUPABASE_KEY: "sb_publishable_xKML_pymAlxqcG8Mp8lLRA_s3cEyBUw",
+  TABLE: "tas_loncasi",  // sitedeki diğer oyunlarla ortak tablo
+  ROOM: "UK-BIZ",
+  NAMES: { a: "Altınok", b: "Beyza" },
+  BOT: "Bülent Bot",
+  TARGET: 7,     // kaç puanda oyun biter
+  HAND: 7,       // eldeki kart
+  CUSTOM: 3,     // oyun başına "kendi kartını yaz" hakkı
+  REDRAW: 1      // oyun başına "elimi yenile" hakkı
+};
+</script>
+
+<!-- ================== DESTELER ================== -->
+<script>
+// "____" boşluğu temsil eder. Soru biçimindeki kartlarda cevap sona eklenir.
+const BLACK = [
+"Annemin bana hiç söylemediği aile sırrı: ____.",
+"Düğünümüzdeki sürpriz gösteri: ____.",
+"Tinder biyografim: Ciddi ilişki arıyorum. En büyük tutkum: ____.",
+"Teyzem yine 'Evlilik ne zaman?' diye sordu. Cevabım: ____.",
+"Doktor röntgene uzun uzun baktı ve fısıldadı: ____.",
+"Ölmeden önce yapılacaklar listemde tek bir madde kaldı: ____.",
+"Eski sevgilimin yeni sevgilisinin benden üstün tek özelliği: ____.",
+"Yeni Türk dizisinin konusu: Zengin adam, fakir kız ve ____.",
+"Gece 4'te mutfakta yakalandım. Elimdeki şey: ____.",
+"İlk buluşmada asla açılmaması gereken konu: ____.",
+"Yarından itibaren Türkiye'de yasak: ____.",
+"Bakkalın veresiye defterindeki gizemli not: ____.",
+"Bu iftar sofrasının yıldızı: ____.",
+"Altınok'un arama geçmişinde en çok aranan şey: ____.",
+"Beyza gece uykusunda sayıklıyor: ____.",
+"Yatak odasını canlandırmak için denediğimiz yeni şey: ____.",
+"Hayatımın en büyük pişmanlığı: ____.",
+"Netflix'in yeni suç belgeselinin adı: ____.",
+"Metrobüste herkes bana bakıyordu. Sebebi: ____.",
+"Psikoloğum ilk seansta defterine tek bir şey yazdı: ____.",
+"Yeni kişisel gelişim kitabım: Başarının Sırrı ____.",
+"Cenazemde şarkı yerine bunu istiyorum: ____.",
+"İş görüşmesinde zayıf yönüm sorulunca verdiğim cevap: ____.",
+"Kayınvalidem çantamızı karıştırdı ve şunu buldu: ____.",
+"Site WhatsApp grubunda bugünün olayı: ____.",
+"Terapiye param yetmediği için onun yerine bunu yapıyorum: ____.",
+"Asansörde sonsuza dek mahsur kalsam en son yanımda isteyeceğim şey: ____.",
+"Türkiye'nin dünyaya en büyük armağanı: ____.",
+"Neden yine geç kaldın?",
+"Komşular neden polisi aradı?",
+"Aşkın gerçek tadı nedir?",
+"Vasiyetim açıklandı. Tüm servetim şuna kaldı: ____.",
+"Sevgililer Günü'nde aldığım hediye: ____.",
+"Ev arkadaşımın odasından gelen garip sesin kaynağı: ____.",
+"Uzaylılar Dünya'ya indi ve tek bir şey istediler: ____.",
+"Mesaimin %80'ini şunu yaparak geçiriyorum: ____.",
+"Kurban Bayramı'nın gizli kahramanı: ____.",
+"Bir sonraki büyük kripto para: ____.",
+"Instagram'da 1 milyon takipçiye ulaşmamın sırrı: ____.",
+"Ev sahibim kirayı %200 artırdı. Gerekçesi: ____.",
+"Kanka ortamında ifşa olan sırrım: ____.",
+"Cennetin VIP bölümünde ne var?",
+"Şeytan beni cehenneme bile almadı. Sebebi: ____.",
+"İlişkimizin güvenli kelimesi: ____.",
+"Doğum günü pastamın içinden çıkan şey: ____.",
+"Ruhumu şeytana sattım. Karşılığında aldığım: ____.",
+"Belediyenin yeni çılgın projesi: ____.",
+"Ne kadar sarhoş olduğumu şundan anladım: ____.",
+"Altınok'un kalbine giden en kısa yol: ____.",
+"Beyza'yı en hızlı sinirlendiren şey: ____.",
+"Babaannem son nefesinde kulağıma fısıldadı: ____.",
+"Bu sabah aynaya baktığımda gördüğüm: ____.",
+"Bir sonraki Eurovision şarkımızın konusu: ____.",
+"Influencer'ların yeni detoks trendi: ____.",
+"Çocukluğumu mahveden şey: ____.",
+"Kimse bilmiyor ama aslında ____ yüzünden ayrıldık.",
+"Seksi bulduğum ama kimseye itiraf edemediğim şey: ____.",
+"Mutluluğun formülü: ____ ve bol rakı.",
+"Kaza raporundaki resmi açıklama: ____.",
+"Balayımızın en unutulmaz anı: ____.",
+"Gece 3'te eski sevgilime attığım mesaj: ____.",
+"Ülkenin yeni milli sporu: ____.",
+"Bir dahaki doğum günümde istediğim tek şey: ____.",
+"Tanrı yedinci gün dinlenmedi. Aslında yaptığı şey: ____."
+];
+
+// ^ ile başlayan kartlar özel isimle başlar (cümle içinde küçük harfe çevrilmez).
+const WHITE = [
+"Babamın kemeri.","Teyzemin bitmeyen evlilik soruları.","Islak mendil.","Sabah ezanıyla gelen pişmanlık.",
+"Kendi cenazemde yaptığım konuşma.","Sevgilimin telefonundaki 'Muhasebe Ahmet' kaydı.","Annemin terlik fırlatma refleksi.",
+"Çalınmış Wi-Fi şifresi.","Yarım kalmış bir sevişme.","Kasıktan gelen tuhaf bir ses.","Ölümsüz bir hamamböceği ailesi.",
+"Babaannemin gizli OnlyFans hesabı.","Aynada kendime fısıldadığım iltifatlar.","Bütün maaşımı yiyen kredi kartı borcu.",
+"Gece yarısı kokoreç.","Bir kamyon dolusu yağlı güreşçi.","Kız isteme sırasında kaçan gaz.","Üç günlük çorap.",
+"Rakı masasında ağlayan baba.","Mantar enfeksiyonu.","Yanlış kişiye atılan çıplak fotoğraf.","Tuvalette biten bir ilişki.",
+"Ölmüş bir hamsterın anısı.","Nefes kokusu.","Ev sahibinin tehditkâr mesajları.","Patlayan kombi.","Tek gecelik pişmanlık.",
+"Kimsenin bilmediği üçüncü meme ucu.","Annemin 'Ben sana demiştim'i.","Pazartesi sabahı 7 mesaisi.","Kıl dönmesi.",
+"Bir bardak sıcak hayal kırıklığı.","Erken boşalma.","Popoya yapılan iğne.","Ağır abi kolonyası.","Pazar kahvaltısı kavgası.",
+"Düğünde herkesi öpmeye çalışan uzak akraba.","Kediye dökülen dertler.","Kirli çamaşır sepetindeki sırlar.",
+"Gizli gizli koklanan çoraplar.","^Beyza'nın uyanınca ilk söylediği küfür.","^Altınok'un bitmeyen e-ticaret raporları.",
+"^Altınok'un CapCut'ta unuttuğu ses kaydı.","^Beyza'nın telefonundaki 40 bin fotoğraf.","Kayıp bir prezervatif.",
+"Babamın sakladığı vergi borcu.","Kuzenimin düğünündeki halay faciası.","Ölüm döşeğinde yapılan itiraf.",
+"Lise aşkının boşanma haberi.","Kocaman, damarlı bir salatalık.","Silikon dudaklar.","Gece 3'te TikTok'ta kaybolmak.",
+"Sonu gelmeyen bir ishal.","Gelin görümce savaşları.","Ayak fetişi.","Tavandaki ayna.","Kel kafaya yağ masajı.",
+"Saatlerce sevişip uyuyakalmak.","Bitmek bilmeyen bir toplantı.","Annemin izlediği gelin programı.","Tükürüklü bir öpücük.",
+"Dedemin takma dişleri.","Ağda bandı.","Masaj salonunda gelen 'ekstra' teklif.","Kasık terlemesi.","Kendi kusmuğumda uyanmak.",
+"Muhtarın gizli sevgilisi.","Tahta kaşıkla dayak.","İnternette yaptığım ilk arama.","Penis büyütme hapı.","Vajinal buhar terapisi.",
+"Hayatımın aşkı olan döner ustası.","Kayınpederin geğirmesi.","Bir buzdolabı dolusu sucuk.","Ruh eşimin evli çıkması.",
+"Teşhirci bir martı.","Yolda yürürken aniden ağlamak.","Bayramda öpülen yüzlerce el.","Altın günü dedikodusu.",
+"Öğle uykusunda kaçırılan hayat.","Ultra ince prezervatif.","Kucak dansı.","Yemekten çıkan uzun bir kıl.","Göğüs kılları.",
+"Rektal termometre.","Seks kaseti.","Simit için kavga eden martılar.","Her şeyi bilen dayı.","Hayatımı mahveden bir burç yorumu.",
+"Eşek şakası.","İlk sevgilinin annesi.","Hamamda kese yaptırmak.","Tükenmişlik sendromu.","Ofiste sessizce gaz çıkarmak.",
+"Komşunun Wi-Fi'ı.","Uçakta ağlayan bebeğin yanındaki koltuk.","Fazla kalın kaşlar.","Fare büyüklüğünde bir hamamböceği.",
+"Gece gizlice yenen Nutella.","Kendine 'kral' diyen eski sevgili.","Bıyıklı bir teyze öpücüğü.","Yanlış delik.",
+"Sabah sertleşmesi.","Gece yarısı gelen 'Uyudun mu?' mesajı.","Ayrılık sonrası kesilen saçlar.","İstanbul trafiğinde doğum.",
+"Yaşlı bir amcanın fazla kısa şortu.","Hayat sigortası dolandırıcılığı.","Kendi cenazeme geç kalmak.","Sinir krizi geçiren bir kasiyer.",
+"Arabada buğulanan camlar.","Kuru fasulye sonrası battaniye.","Ciğer şiş ve derin pişmanlık.","Kaderin kara mizahı.",
+"Bayram harçlığı.","Yarım kalmış bir lise diploması.","Patronun gizli Instagram hesabı.","Pazar pazarlığı.",
+"Eski sevgilinin düğün davetiyesi.","Kocaman bir şişme bebek.","Annemin yatağımın altında bulduğu şey.","Gece kulübü tuvaleti.",
+"Ölü bir ilişkiyi diriltme ayini.","Fazla dar bir slip mayo.","Gizli bir ikinci aile.","Boşanma avukatı.","Dişçi koltuğunda uyuyakalmak.",
+"Ayak kokusu.","Damat tıraşında kesilen kulak.","Düğün altınlarının bozdurulması.","^Bülent Bot'un gizli duyguları.","Yalnızlık.",
+"Bir ömür boyu terapi.","Hayalet bir sevgili.","Sahte Rolex.","Açık kalan pantolon fermuarı.","Yangın alarmında çıplak dışarı koşmak.",
+"Hayat koçu olan işsiz kuzen.","Babamın sakladığı dergiler.","Annemin WhatsApp'tan attığı günaydın mesajları.","Dünyanın sonu.",
+"Göbek deliği tiftiği.","Bir kova dolusu sümük.","Bozuk tavuk dönerin intikamı.","Spor salonunda ayna selfiesi çeken abi.",
+"Kendi ses kaydımı dinlemek.","Kaslı ve terli bir tamirci.","Vergi kaçırmak.","Çıplak yoga.","Gizli saklı bir otel odası.",
+"Yanlış odaya giren otel görevlisi.","Kaynanayla aynı evde yaşamak.","Gerdek gecesi panik atağı.","Sakallı bir bebek.",
+"Bir paket sigara ve derin pişmanlık.","Kahve falında çıkan uzun boylu adam.","Mahallenin dedikoducu teyzesi.","Kaçak kat.",
+"Asansörde osuran adam.","Tek kişilik dev pizza.","Göl kenarında sevişip kene kapmak.","Çiğ köfte ustasının kol kası.",
+"Sabaha kadar Excel.","Kargoya verilmeyen siparişler.","İade edilmiş bir kalp.","Ağzı açık uyuyan dede.","Polis çevirmesinde rap yapmak.",
+"Kartvizitinde 'CEO' yazan işsiz.","Bitcoin'e yatırılan düğün parası.","Doğum kontrol hapını unutmak.","Hastalık hastası bir sevgili.",
+"Burnun ucunda dev bir sivilce.","Gizlice ağlanan duş seansı.","Eski sevgilinin 3 yıl önceki fotoğrafını yanlışlıkla beğenmek.",
+"Tanımadığın birinin düğününde halay başı olmak.","Kelebek etkisi yaratan bir osuruk.","Aile yemeğinde telefondan yükselen inleme sesi.",
+"Sevgilinin 'Sana bir şey söylemem lazım' mesajı.","Kalçaya yapılmış eski sevgili dövmesi.","Bitmeyen kredi kartı taksitleri.",
+"Dedemin askerlik hikâyeleri.","Tüm vücut ağdası.","Kayınvalidenin anahtarı.","Duvarın arkasından gelen ritmik gıcırtı.",
+"Bir gecede biten tasarruf hesabı.","Dişlerin arasında kalan maydanoz.","Kendi kendine konuşan bir buzdolabı.","Islak köpek kokusu.",
+"Yorganın altındaki kokulu sırlar.","Kocaman bir ego ve minicik bir maaş.","Saunada tanışılan çıplak amcalar.","Patronun kızı.",
+"Kaçırılan son vapur.","İlk öpücükte çarpışan dişler.","Kombine giyilen pijama ve takım elbise.","Düğünde atılan göbek.",
+"Annemle izlenen sevişme sahnesi.","Hiç gelmeyen kargo.","Ağlayarak yenen lahmacun.","Fazla samimi bir berber.",
+"Şiddetli bir kabızlık.","Hayatın anlamını sorgulayan bir güvercin.","Telefondaki 'Silinmeyecek' klasörü.","Bir torba dolusu bozuk para.",
+"Yarım saatlik bir orgazm.","Cüzdandaki 10 yıllık prezervatif.","Kendime aldığım çiçekler.","Yalnız başına gidilen sinema.",
+"Bebek yağıyla yapılan masaj.","Tek kaşı kalkan bir kayınpeder.","Kirli bir zihin ve temiz bir sicil.","Yatağın sol tarafı."
+];
+</script>
+
+<!-- ================== UI ISKELET ================== -->
+<div id="top">
+  <div class="logo"><div class="stack"><i></i><i></i></div><span class="t">UTANMAZ <b>KARTLAR</b></span></div>
+  <div class="scores" id="scores"></div>
+  <button class="iconbtn" id="menuBtn" title="Menü">☰</button>
+</div>
+
+<div id="table">
+  <div id="status"></div>
+  <div id="board"></div>
+</div>
+
+<div id="handWrap">
+  <div id="actions"></div>
+  <div id="hand"></div>
+</div>
+
+<div id="overlays"></div>
+<div id="toast"></div>
+<canvas id="fx"></canvas>
+
+<!-- ================== OYUN ================== -->
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const other = p => p === 'a' ? 'b' : 'a';
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const N = p => p === 'bot' ? CONFIG.BOT : CONFIG.NAMES[p];
+const TEST = !CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_KEY;
+
+/* ---------- kart metinleri ---------- */
+function wText(ref){
+  if (ref && typeof ref === 'object') return ref.c;
+  return (WHITE[ref] || '').replace(/^\^/, '');
+}
+function isProper(ref){ return typeof ref === 'number' && /^\^/.test(WHITE[ref] || ''); }
+function inlineAnswer(ref){
+  let t = wText(ref).trim().replace(/[.!]+$/, '');
+  if (!isProper(ref) && !(ref && typeof ref === 'object')) t = t.charAt(0).toLocaleLowerCase('tr') + t.slice(1);
+  return t;
+}
+function blackHTML(bi, fillRef){
+  const b = BLACK[bi] || '';
+  if (fillRef === undefined || fillRef === null){
+    return esc(b).replace('____', '<span class="blank"></span>');
+  }
+  const ans = `<u>${esc(inlineAnswer(fillRef))}</u>`;
+  if (b.includes('____')) return esc(b).replace('____', ans);
+  return esc(b) + ' ' + ans + '.';
+}
+const FOOT = `<div class="foot"><span class="mini"></span>Utanmaz Kartlar</div>`;
+function whiteCard(ref, extra=''){
+  const custom = ref && typeof ref === 'object';
+  return `<div class="card white ${custom?'custom':''} ${extra}"><div class="txt">${esc(wText(ref))}</div><div class="foot"><span class="mini"></span>${custom?'El yazması ✍️':'Utanmaz Kartlar'}</div></div>`;
+}
+function blackCard(bi, fillRef, extra=''){
+  return `<div class="card black ${extra}"><div class="txt">${blackHTML(bi, fillRef)}</div>${FOOT}</div>`;
+}
+const backCard = (dark=false) => `<div class="back ${dark?'dark':''}"><div class="bl">UTANMAZ<b>KARTLAR</b></div></div>`;
+
+/* ---------- ses ---------- */
+let soundOn = localStorage.getItem('uk_sound') !== '0';
+let actx;
+function tone(freq, dur=.12, type='triangle', vol=.08, delay=0){
+  if (!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    const t = actx.currentTime + delay;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+.01); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+const SFX = {
+  tap(){ tone(660,.06,'square',.03) },
+  deal(){ for(let i=0;i<5;i++) tone(300+i*40,.05,'triangle',.04,i*.05) },
+  flip(){ tone(520,.08,'triangle',.06); tone(780,.08,'triangle',.05,.06) },
+  win(){ [523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.08,i*.1)) },
+  bot(){ [400,300,200,120].forEach((f,i)=>tone(f,.22,'sawtooth',.05,i*.12)) },
+  turn(){ tone(880,.1,'sine',.07); tone(1175,.15,'sine',.07,.1) }
+};
+
+/* ---------- konfeti ---------- */
+const cv = $('#fx'), cx = cv.getContext('2d'); let parts = [], raf;
+function resizeFx(){ cv.width = innerWidth*devicePixelRatio; cv.height = innerHeight*devicePixelRatio; }
+addEventListener('resize', resizeFx); resizeFx();
+function confetti(n=160){
+  const cols = ['#ff2e6e','#ffc94a','#3ee6b0','#7ad7ff','#ffffff','#ff9ac0'];
+  for (let i=0;i<n;i++) parts.push({x:innerWidth/2+(Math.random()-.5)*200, y:innerHeight*.45, vx:(Math.random()-.5)*16, vy:-Math.random()*16-6,
+    s:Math.random()*8+5, r:Math.random()*6, vr:(Math.random()-.5)*.4, c:cols[i%cols.length], life:160+Math.random()*60});
+  if (!raf) loop();
+}
+function loop(){
+  cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); cx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p => p.life-- > 0);
+  for (const p of parts){ p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle=p.c; cx.globalAlpha=Math.min(1,p.life/40); cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); cx.restore(); }
+  raf = parts.length ? requestAnimationFrame(loop) : (cx.clearRect(0,0,innerWidth,innerHeight), null);
+}
+
+/* ---------- toast ---------- */
+let tt;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('on'),2200); }
+
+const idStore = TEST ? sessionStorage : localStorage;
+let me = idStore.getItem('uk_me');
+
+/* ================== STORE (Supabase / Test) ================== */
+let S = { state:null, rev:0 };
+let onRemote = () => {};
+const Store = TEST ? (() => {
+  const KEY = 'uk_test_state', bc = ('BroadcastChannel' in window) ? new BroadcastChannel('uk_test') : null;
+  function read(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {state:null,rev:0}; }catch(e){ return {state:null,rev:0}; } }
+  return {
+    async init(){
+      const r = read(); S.state = r.state; S.rev = r.rev;
+      const sync = () => { const r = read(); if (r.rev !== S.rev){ S.state = r.state; S.rev = r.rev; onRemote(); } };
+      if (bc) bc.onmessage = sync;
+      addEventListener('storage', e => { if (e.key === KEY) sync(); });
+      setConn(true);
+    },
+    async commit(fn){
+      const r = read(); const st = r.state ? clone(r.state) : null;
+      const res = fn(st); if (res === false) return false;
+      const ns = res === undefined ? st : res;
+      const rec = { state: ns, rev: r.rev + 1 };
+      localStorage.setItem(KEY, JSON.stringify(rec)); S.state = ns; S.rev = rec.rev;
+      if (bc) bc.postMessage(1);
+      return true;
+    }
+  };
+})() : (() => {
+  let sb;
+  async function fetchRow(){
+    const { data, error } = await sb.from(CONFIG.TABLE).select('state,v').eq('code', CONFIG.ROOM).maybeSingle();
+    if (error) throw error;
+    return data ? { state: data.state && data.state.game === 'utanmaz' ? data.state : null, rev: data.v || 0, exists: true } : { state:null, rev:0, exists:false };
+  }
+  let exists = false;
+  async function refresh(){
+    try{ const d = await fetchRow(); exists = d.exists; setConn(true);
+      if (d.rev !== S.rev){ S.state = d.state; S.rev = d.rev; onRemote(); } }
+    catch(e){ setConn(false); }
+  }
+  function login(){
+    return new Promise(res => {
+      const d = overlay('login', `
+        <div class="panel" style="text-align:center">
+          <h2>Giriş yap</h2><p>Online oynamak için sitedeki hesabınla giriş yap.</p>
+          <form id="lgf" style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+            <input id="lgE" type="email" placeholder="E-posta" autocomplete="username" style="padding:14px;border-radius:12px;border:1px solid var(--line);background:#0f0c10;color:#fff;font:inherit;font-weight:700">
+            <input id="lgP" type="password" placeholder="Şifre" autocomplete="current-password" style="padding:14px;border-radius:12px;border:1px solid var(--line);background:#0f0c10;color:#fff;font:inherit;font-weight:700">
+            <button class="btn primary" type="submit" style="justify-content:center">Giriş yap</button>
+            <p id="lgM"></p>
+          </form>
+        </div>`);
+      d.querySelector('#lgf').onsubmit = async e => {
+        e.preventDefault(); const m = d.querySelector('#lgM'); m.textContent = 'Giriş yapılıyor…';
+        const r = await sb.auth.signInWithPassword({ email: d.querySelector('#lgE').value.trim(), password: d.querySelector('#lgP').value });
+        if (r.error){ m.textContent = /invalid|credential/i.test(r.error.message||'') ? 'E-posta ya da şifre yanlış.' : 'Olmadı, tekrar dene.'; return; }
+        closeOv('login'); res(r.data.user);
+      };
+    });
+  }
+  async function guessMe(user){
+    if (idStore.getItem('uk_me')) return;
+    try{
+      const r = await sb.from('members').select('*');
+      const m = (r.data||[]).find(x => (x.email||'').toLowerCase() === (user.email||'').toLowerCase());
+      const n = ((m && m.name) || user.email || '').toLocaleLowerCase('tr');
+      const pick = n.includes(CONFIG.NAMES.b.toLocaleLowerCase('tr')) ? 'b' : n.includes(CONFIG.NAMES.a.toLocaleLowerCase('tr')) ? 'a' : null;
+      if (pick){ me = pick; idStore.setItem('uk_me', me); closeOv('who'); }
+    }catch(e){}
+  }
+  return {
+    async init(){
+      sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+      const ses = await sb.auth.getSession();
+      let user = ses.data && ses.data.session && ses.data.session.user;
+      if (!user) user = await login();
+      await guessMe(user);
+      const d = await fetchRow(); S.state = d.state; S.rev = d.rev; exists = d.exists;
+      sb.channel('uk-'+CONFIG.ROOM).on('postgres_changes',
+        { event:'*', schema:'public', table:CONFIG.TABLE, filter:`code=eq.${CONFIG.ROOM}` },
+        p => { const n = p.new; if (n && (n.v||0) > S.rev){ S.state = n.state && n.state.game === 'utanmaz' ? n.state : null; S.rev = n.v; onRemote(); } }
+      ).subscribe(st => setConn(st === 'SUBSCRIBED'));
+      setInterval(refresh, 5000);
+      addEventListener('focus', refresh);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    },
+    async commit(fn){
+      for (let i=0;i<4;i++){
+        const st = S.state ? clone(S.state) : null;
+        const res = fn(st); if (res === false) return false;
+        const ns = res === undefined ? st : res;
+        if (ns) ns.game = 'utanmaz';
+        const newRev = S.rev + 1, now = new Date().toISOString();
+        let ok = false;
+        if (!exists){
+          const r = await sb.from(CONFIG.TABLE).insert({ code: CONFIG.ROOM, state: ns, v: newRev, updated_at: now });
+          ok = !r.error; if (ok) exists = true;
+        } else {
+          const { data, error } = await sb.from(CONFIG.TABLE).update({ state: ns, v: newRev, updated_at: now })
+            .eq('code', CONFIG.ROOM).eq('v', S.rev).select('v');
+          ok = !error && data && data.length;
+        }
+        if (ok){ S.state = ns; S.rev = newRev; return true; }
+        await refresh();
+      }
+      toast('Bağlantı sorunu, tekrar dene'); return false;
+    }
+  };
+})();
+function setConn(ok){ const c = $('#conn'); if (c) c.classList.toggle('ok', ok); }
+
+/* ================== OYUN MANTIĞI ================== */
+function drawWhite(st, n){
+  const out = [];
+  for (let i=0;i<n;i++){
+    if (!st.whiteDeck.length){
+      const inUse = new Set([...st.players.a.hand, ...st.players.b.hand].filter(x => typeof x === 'number'));
+      st.whiteDeck = shuffle(WHITE.map((_,i)=>i).filter(i => !inUse.has(i)));
+    }
+    out.push(st.whiteDeck.pop());
+  }
+  return out;
+}
+function drawBlack(st){
+  if (!st.blackDeck.length) st.blackDeck = shuffle(BLACK.map((_,i)=>i).filter(i => i !== st.black));
+  return st.blackDeck.pop();
+}
+function newGameState(prev){
+  const st = {
+    v:1, phase:'pick', round:1, judge: prev ? other(prev.firstJudge) : (Math.random()<.5?'a':'b'),
+    whiteDeck: shuffle(WHITE.map((_,i)=>i)), blackDeck: shuffle(BLACK.map((_,i)=>i)),
+    players: { a:{score:0,hand:[],custom:CONFIG.CUSTOM,redraw:CONFIG.REDRAW}, b:{score:0,hand:[],custom:CONFIG.CUSTOM,redraw:CONFIG.REDRAW} },
+    sub:null, log:[], winner:null, games: prev ? (prev.games||0)+1 : 1,
+    tally: prev ? (prev.tally || {a:0,b:0}) : {a:0,b:0}, botWins:0, startedAt: Date.now()
+  };
+  st.firstJudge = st.judge;
+  st.black = drawBlack(st);
+  st.players.a.hand = drawWhite(st, CONFIG.HAND);
+  st.players.b.hand = drawWhite(st, CONFIG.HAND);
+  return st;
+}
+const act = {
+  start(){ return Store.commit(st => newGameState(st && st.phase === 'over' ? st : null)); },
+  reset(){ return Store.commit(() => newGameState(null)); },
+  play(card){
+    return Store.commit(st => {
+      if (!st || st.phase !== 'pick' || st.judge === me) return false;
+      const P = st.players[me];
+      if (typeof card === 'number'){
+        const i = P.hand.indexOf(card); if (i < 0) return false; P.hand.splice(i,1);
+      } else { if (P.custom <= 0) return false; P.custom--; }
+      const [bot] = drawWhite(st, 1);
+      st.sub = { by: me, card, bot, order: Math.random() < .5 ? ['p','bot'] : ['bot','p'] };
+      st.phase = 'judge';
+    });
+  },
+  judge(idx){
+    return Store.commit(st => {
+      if (!st || st.phase !== 'judge' || st.judge !== me) return false;
+      const pick = st.sub.order[idx];
+      const winner = pick === 'p' ? st.sub.by : 'bot';
+      if (winner === 'bot') st.botWins = (st.botWins||0) + 1; else st.players[winner].score++;
+      st.sub.picked = idx; st.sub.winner = winner;
+      st.log.unshift({ r: st.round, b: st.black, card: pick === 'p' ? st.sub.card : st.sub.bot, w: winner, j: st.judge });
+      st.log = st.log.slice(0, 60);
+      if (winner !== 'bot' && st.players[winner].score >= CONFIG.TARGET) st.winner = winner;
+      st.phase = 'reveal';
+    });
+  },
+  next(){
+    return Store.commit(st => {
+      if (!st || st.phase !== 'reveal') return false;
+      if (st.winner){ st.phase = 'over'; st.tally[st.winner] = (st.tally[st.winner]||0) + 1; return; }
+      const by = st.sub.by; const P = st.players[by];
+      P.hand.push(...drawWhite(st, Math.max(0, CONFIG.HAND - P.hand.length)));
+      st.judge = other(st.judge); st.black = drawBlack(st); st.sub = null; st.round++; st.phase = 'pick';
+    });
+  },
+  redraw(){
+    return Store.commit(st => {
+      if (!st) return false; const P = st.players[me]; if (P.redraw <= 0) return false;
+      P.redraw--; P.hand = drawWhite(st, CONFIG.HAND);
+    });
+  },
+  swapBlack(){
+    return Store.commit(st => {
+      if (!st || st.phase !== 'pick' || st.judge !== me || st.blackSwapped === st.round) return false;
+      st.black = drawBlack(st); st.blackSwapped = st.round;
+    });
+  }
+};
+
+/* ================== KİMLİK ================== */
+function askWho(){
+  overlay('who', `
+    <div class="panel" style="text-align:center">
+      <h2>Sen kimsin?</h2>
+      <p>Bu cihazda kimin oynadığını seç. Sonra menüden değiştirebilirsin.</p>
+      <div class="row">
+        <button class="pick" data-p="a"><span class="av a">${esc(CONFIG.NAMES.a[0])}</span>${esc(CONFIG.NAMES.a)}</button>
+        <button class="pick" data-p="b"><span class="av b">${esc(CONFIG.NAMES.b[0])}</span>${esc(CONFIG.NAMES.b)}</button>
+      </div>
+    </div>`);
+  document.querySelectorAll('#who .pick').forEach(b => b.onclick = () => {
+    me = b.dataset.p; idStore.setItem('uk_me', me); closeOv('who'); SFX.tap(); render(true);
+  });
+}
+
+/* ================== OVERLAY YARDIMCI ================== */
+function overlay(id, html){
+  closeOv(id);
+  const d = document.createElement('div'); d.className = 'ov'; d.id = id; d.innerHTML = html;
+  $('#overlays').appendChild(d); return d;
+}
+function closeOv(id){ const e = document.getElementById(id); if (e) e.remove(); }
+
+/* ================== RENDER ================== */
+let ui = { sel:null, flipped:[false,false], judgeSel:null, lastKey:'', lastScores:{a:0,b:0}, shownReveal:'', handKey:'' };
+
+function render(force){
+  const st = S.state;
+  renderScores(st);
+  if (!me){ if (!document.getElementById('who')) askWho(); return; }
+  if (!st){ renderLobby(); return; }
+  closeOv('lobby');
+
+  const key = st.phase + ':' + st.round + ':' + (st.games||1);
+  const fresh = key !== ui.lastKey;
+  if (fresh){
+    // tur değişti → yerel seçimleri sıfırla, bildirim
+    ui.sel = null; ui.flipped = [false,false]; ui.judgeSel = null;
+    if (ui.lastKey){
+      const myTurn = (st.phase === 'pick' && st.judge !== me) || (st.phase === 'judge' && st.judge === me);
+      if (myTurn){ SFX.turn(); notifyTurn(); }
+    }
+  }
+  ui.lastKey = key;
+
+  if (st.phase === 'over'){ closeOv('reveal'); renderOver(st); renderTable(st, fresh); return; }
+  closeOv('over');
+  renderTable(st, fresh);
+  if (st.phase === 'reveal') renderReveal(st); else closeOv('reveal');
+}
+
+function renderScores(st){
+  const sc = $('#scores');
+  const p = st ? st.players : {a:{score:0},b:{score:0}};
+  const judge = st && st.phase !== 'over' ? st.judge : null;
+  sc.innerHTML = ['a','b'].map(k => `
+    <div class="chip ${k===me?'me':''} ${k===judge?'judge':''}" title="${k===judge?'Bu tur hakem':''}">
+      <span class="av ${k}">${esc(CONFIG.NAMES[k][0])}</span>
+      <span class="nm">${esc(CONFIG.NAMES[k])}</span>${k===judge?'<span class="crown">👑</span>':''}
+      <span class="pt" id="pt-${k}">${p[k].score}</span>
+    </div>`).join('') + `<span class="target">İlk ${CONFIG.TARGET} puan <span id="conn"></span></span>`;
+  ['a','b'].forEach(k => { if (st && p[k].score > (ui.lastScores[k]||0)){ const e = $('#pt-'+k); e && e.classList.add('bump'); } });
+  ui.lastScores = { a:p.a.score, b:p.b.score };
+}
+
+function renderLobby(){
+  $('#board').innerHTML = ''; $('#status').innerHTML = ''; $('#hand').innerHTML = ''; $('#actions').innerHTML = '';
+  if (document.getElementById('lobby')) return;
+  const d = overlay('lobby', `
+    <div class="panel hero">
+      <div class="cards3">
+        ${whiteCard(WHITE.indexOf('Islak mendil.'))}
+        <div class="card black"><div class="txt">Aşkın gerçek tadı nedir?</div>${FOOT}</div>
+        ${whiteCard(WHITE.indexOf('Ciğer şiş ve derin pişmanlık.'))}
+      </div>
+      <h1>UTANMAZ<br><b>KARTLAR</b></h1>
+      <div class="sub">${esc(CONFIG.NAMES.a)} & ${esc(CONFIG.NAMES.b)} • ${BLACK.length} siyah, ${WHITE.length} beyaz kart</div>
+      <div class="row" style="justify-content:center"><button class="btn primary" id="startBtn">🃏 Oyunu Başlat</button>
+      <button class="btn" id="rulesBtn">Nasıl oynanır?</button></div>
+    </div>`);
+  d.querySelector('#startBtn').onclick = async () => { SFX.deal(); await act.start(); render(true); };
+  d.querySelector('#rulesBtn').onclick = () => openMenu('rules');
+}
+
+function renderTable(st, fresh){
+  const board = $('#board'), status = $('#status'), actions = $('#actions'), hand = $('#hand');
+  const iJudge = st.judge === me, opp = other(me);
+  const enterB = fresh && (st.phase === 'pick') ? 'enter-black' : '';
+  let slots = '', stat = '', acts = '';
+
+  if (st.phase === 'pick'){
+    if (iJudge){
+      stat = `👑 Bu tur hakem sensin. <em>${esc(N(opp))}</em> kartını seçiyor<span class="dots"></span>`;
+      slots = `<div class="slot enter-slot">${esc(N(opp))}<br>düşünüyor… 🤔</div><div class="slot enter-slot">${esc(CONFIG.BOT)}<br>hazır 🤖</div>`;
+      if (st.blackSwapped !== st.round) acts = `<button class="btn" data-a="swapBlack">🔁 Siyah kartı değiştir</button>`;
+    } else {
+      stat = `Sıra sende! <em>${esc(N(st.judge))}</em> hakem. En utanmaz kartını seç.`;
+      const selTxt = ui.sel !== null ? whiteCard(ui.sel === 'custom' ? {c: ui.customText||''} : ui.sel, 'enter-slot') : `<div class="slot enter-slot">Elinden bir kart seç 👇</div>`;
+      slots = selTxt;
+      const P = st.players[me];
+      acts = `
+        <button class="btn primary" data-a="play" ${ui.sel===null?'disabled':''}>🔥 Bunu Oyna</button>
+        <button class="btn" data-a="custom" ${P.custom<=0?'disabled':''}>✍️ Kendin yaz <small>${P.custom}</small></button>
+        <button class="btn" data-a="redraw" ${P.redraw<=0?'disabled':''}>🔄 Eli yenile <small>${P.redraw}</small></button>`;
+    }
+  } else if (st.phase === 'judge' || st.phase === 'reveal' || st.phase === 'over'){
+    const sub = st.sub;
+    if (sub){
+      const refs = sub.order.map(o => o === 'p' ? sub.card : sub.bot);
+      if (st.phase === 'judge' && iJudge){
+        stat = `Hangisi daha utanmaz? İkisini de çevir, kazananı seç. <em>Kartlardan biri ${esc(N(opp))}, diğeri ${esc(CONFIG.BOT)} tarafından atıldı.</em>`;
+        slots = refs.map((r,i) => `
+          <div class="flip pickable ${ui.flipped[i]?'on':''} ${ui.judgeSel===i?'sel':''} ${fresh?'enter-slot':''}" data-i="${i}">
+            <div class="inner"><div class="face">${backCard()}</div><div class="face front">${whiteCard(r)}</div></div>
+            <div class="letter">${'AB'[i]}</div>
+          </div>`).join('');
+        const both = ui.flipped[0] && ui.flipped[1];
+        acts = `<button class="btn gold" data-a="judge" ${ui.judgeSel===null||!both?'disabled':''}>👑 Kazanan bu!</button>`;
+        if (!both) acts = `<button class="btn" data-a="flipAll">🃏 İkisini de çevir</button>` + acts;
+      } else if (st.phase === 'judge'){
+        stat = `Kartın masada! <em>${esc(N(st.judge))}</em> karar veriyor<span class="dots"></span> Seni mi seçecek, botu mu? 🤖`;
+        slots = refs.map((r,i) => `<div class="flip ${fresh?'enter-slot':''}"><div class="inner"><div class="face">${backCard()}</div><div class="face front">${whiteCard(r)}</div></div><div class="letter">${'AB'[i]}</div></div>`).join('');
+      } else {
+        slots = refs.map((r,i) => `<div class="flip on"><div class="inner"><div class="face">${backCard()}</div><div class="face front">${whiteCard(r, i===sub.picked?'':'loser')}</div></div></div>`).join('');
+        stat = st.phase === 'over' ? 'Oyun bitti!' : 'Tur bitti!';
+        acts = st.phase === 'reveal' ? `<button class="btn primary" data-a="next">${st.winner?'🏆 Sonucu gör':'➜ Sonraki tur'}</button><button class="btn" data-a="showReveal">👀 Sonucu tekrar aç</button>` : '';
+      }
+    }
+  }
+
+  // siyah kart: hakem bir kartı seçtiyse cümleyi önizle
+  let fill = null;
+  if (st.phase === 'judge' && iJudge && ui.judgeSel !== null && ui.flipped[ui.judgeSel]){
+    const o = st.sub.order[ui.judgeSel]; fill = o === 'p' ? st.sub.card : st.sub.bot;
+  } else if (st.phase === 'pick' && !iJudge && ui.sel !== null){
+    fill = ui.sel === 'custom' ? {c: ui.customText||'…'} : ui.sel;
+  } else if ((st.phase === 'reveal' || st.phase === 'over') && st.sub){
+    fill = st.sub.order[st.sub.picked] === 'p' ? st.sub.card : st.sub.bot;
+  }
+
+  status.innerHTML = stat;
+  board.innerHTML = blackCard(st.black, fill, 'big ' + enterB) + `<div class="slots ${st.phase==='pick'?'pickslots':''}">${slots}</div>`;
+  actions.innerHTML = acts;
+
+  // el
+  const H = st.players[me] ? st.players[me].hand : [];
+  const canPick = st.phase === 'pick' && !iJudge;
+  const hk = H.join(',') + '|' + st.round;
+  const dealAnim = hk !== ui.handKey; ui.handKey = hk;
+  hand.classList.toggle('dim', !canPick);
+  const n = H.length, mobile = innerWidth <= 760;
+  const cw = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--cardW')) || 200;
+  const spread = Math.min(cw * .72, (innerWidth - cw - 40) / Math.max(1, n-1));
+  hand.innerHTML = H.map((c,i) => {
+    let tf = '';
+    if (!mobile){
+      const off = (i - (n-1)/2);
+      const lift = ui.sel === c ? -45 : 0;
+      tf = `transform: translateX(${off*spread}px) translateY(${Math.abs(off)*8 + lift}px) rotate(${off*4}deg); z-index:${ui.sel===c?50:i};`;
+    }
+    return `<div class="hc ${ui.sel===c?'sel':''} ${dealAnim?'deal':''}" data-c="${c}" style="${tf}${dealAnim?`animation-delay:${i*.06}s`:''}">${whiteCard(c)}</div>`;
+  }).join('');
+  hand.querySelectorAll('.hc').forEach(e => e.onclick = () => {
+    if (!canPick) return; const c = +e.dataset.c; ui.sel = ui.sel === c ? null : c; SFX.tap(); render();
+  });
+  board.querySelectorAll('.flip.pickable').forEach(e => e.onclick = () => {
+    const i = +e.dataset.i;
+    if (!ui.flipped[i]){ ui.flipped[i] = true; SFX.flip(); }
+    else ui.judgeSel = ui.judgeSel === i ? null : i, SFX.tap();
+    render();
+  });
+  actions.querySelectorAll('[data-a]').forEach(b => b.onclick = () => handle(b.dataset.a));
+}
+
+async function handle(a){
+  SFX.tap();
+  if (a === 'play'){
+    if (ui.sel === null) return;
+    const card = ui.sel === 'custom' ? { c: (ui.customText||'').trim() } : ui.sel;
+    if (ui.sel === 'custom' && !card.c) return;
+    ui.sel = null; ui.customText = '';
+    if (await act.play(card)) { SFX.deal(); toast('Kart masada 🔥'); }
+  }
+  else if (a === 'custom') openCustom();
+  else if (a === 'redraw'){ if (confirm('Elindeki tüm kartlar değişsin mi? (Oyunda 1 hak)')) { ui.sel = null; await act.redraw(); SFX.deal(); } }
+  else if (a === 'swapBlack'){ await act.swapBlack(); SFX.flip(); }
+  else if (a === 'flipAll'){ ui.flipped = [true,true]; SFX.flip(); }
+  else if (a === 'judge'){ if (ui.judgeSel !== null) await act.judge(ui.judgeSel); }
+  else if (a === 'next'){ closeOv('reveal'); await act.next(); }
+  else if (a === 'showReveal'){ ui.shownReveal = ''; }
+  render();
+}
+
+function openCustom(){
+  const d = overlay('custom', `
+    <div class="panel">
+      <h2>✍️ Kendi kartını yaz</h2>
+      <p>${blackHTML(S.state.black)}</p>
+      <textarea id="ctext" maxlength="90" placeholder="En utanmaz cevabın…"></textarea>
+      <div class="counter"><span id="ccount">0</span>/90</div>
+      <div class="row"><button class="btn primary" id="cok">Karta dönüştür</button><button class="btn" id="cno">Vazgeç</button></div>
+    </div>`);
+  const ta = d.querySelector('#ctext'); ta.value = ui.customText || ''; setTimeout(()=>ta.focus(), 50);
+  ta.oninput = () => d.querySelector('#ccount').textContent = ta.value.length;
+  d.querySelector('#cno').onclick = () => closeOv('custom');
+  d.querySelector('#cok').onclick = () => {
+    const v = ta.value.trim(); if (!v) return;
+    ui.customText = v; ui.sel = 'custom'; closeOv('custom'); SFX.tap(); render();
+  };
+}
+
+function renderReveal(st){
+  const sub = st.sub; if (!sub) return;
+  const key = st.round + ':' + (st.games||1);
+  if (ui.shownReveal === key) return; // kapatıldıysa tekrar açma
+  ui.shownReveal = key;
+  const pickedRef = sub.order[sub.picked] === 'p' ? sub.card : sub.bot;
+  const w = sub.winner, isBot = w === 'bot';
+  const head = isBot
+    ? `<div class="bot-face">🤖</div><div class="headline">${esc(N(st.judge))} <span class="w">${esc(CONFIG.BOT)}</span>'un kartını seçti!<br><span style="font-size:.6em;color:var(--muted)">Bu tur kimse puan almadı 😂</span></div>`
+    : (w === st.judge ? '' : `<div class="headline"><span class="w">${esc(N(w))}</span> +1 puan! ${w===me?'🎉':'😏'}</div>`);
+  const cards = sub.order.map((o,i) => {
+    const ref = o === 'p' ? sub.card : sub.bot;
+    const owner = o === 'p' ? N(sub.by) : CONFIG.BOT;
+    const isW = i === sub.picked;
+    return `<div style="position:relative">${whiteCard(ref, isW?'winner':'loser').replace('<div class="txt">', `<span class="tag" style="background:${o==='p'?(sub.by==='a'?'#4f8bff':'#ff2e6e'):'#555'};color:#fff">${esc(owner)}${isW?' 👑':''}</span><div class="txt">`)}</div>`;
+  }).join('');
+  const d = overlay('reveal', `
+    <div class="stage">
+      ${head}
+      <div class="sentence">${blackHTML(st.black, pickedRef)}</div>
+      <div class="duo">${cards}</div>
+      <div class="row" style="justify-content:center;display:flex;gap:10px">
+        <button class="btn primary" id="rvNext">${st.winner?'🏆 Sonucu gör':'➜ Sonraki tur'}</button>
+        <button class="btn" id="rvClose">Kapat</button>
+      </div>
+    </div>`);
+  d.querySelector('#rvNext').onclick = () => handle('next');
+  d.querySelector('#rvClose').onclick = () => closeOv('reveal');
+  if (isBot) SFX.bot(); else { SFX.win(); confetti(w === me ? 220 : 90); }
+}
+
+function renderOver(st){
+  if (document.getElementById('over')) return;
+  const w = st.winner, best = st.log.filter(l => l.w !== 'bot').slice(0, 5);
+  const d = overlay('over', `
+    <div class="panel" style="text-align:center">
+      <div class="trophy">🏆</div>
+      <h2>${esc(N(w))} kazandı!</h2>
+      <p>${w===me?'Tebrikler, resmen en utanmaz sensin.':'Rövanş şart.'}</p>
+      <div class="final">
+        <div><div class="n">${st.players.a.score}</div>${esc(CONFIG.NAMES.a)}</div>
+        <div><div class="n" style="color:var(--muted)">${st.botWins||0}</div>🤖 Bot</div>
+        <div><div class="n">${st.players.b.score}</div>${esc(CONFIG.NAMES.b)}</div>
+      </div>
+      <p style="font-size:13px">Genel skor (oyun): ${esc(CONFIG.NAMES.a)} ${st.tally.a||0} – ${st.tally.b||0} ${esc(CONFIG.NAMES.b)}</p>
+      <h3 style="text-align:left;margin:18px 0 10px">Bu oyunun efsane kombinasyonları</h3>
+      <div class="loglist" style="text-align:left">${best.map(logItem).join('') || '<p>Hiç yok, bot her şeyi aldı 😂</p>'}</div>
+      <div class="row" style="justify-content:center"><button class="btn primary" id="again">🔁 Rövanş</button></div>
+    </div>`);
+  d.querySelector('#again').onclick = async () => { closeOv('over'); SFX.deal(); await act.start(); render(true); };
+  confetti(260); SFX.win();
+}
+
+function logItem(l){
+  return `<div class="logitem">${blackHTML(l.b, l.card)}<div class="meta">Tur ${l.r} • Hakem: ${esc(N(l.j))} • ${l.w==='bot'?'🤖 Bot kazandı':'👑 '+esc(N(l.w))}</div></div>`;
+}
+
+/* ================== MENÜ ================== */
+function openMenu(tab='menu'){
+  const st = S.state;
+  const d = overlay('drawer', `
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h2>Utanmaz Kartlar</h2><button class="iconbtn" id="dClose">✕</button></div>
+      <div class="tabs">
+        <button data-t="menu">Menü</button><button data-t="log">Geçmiş</button><button data-t="rules">Kurallar</button>
+      </div>
+      <div id="dBody"></div>
+    </div>`);
+  const body = d.querySelector('#dBody');
+  const show = t => {
+    d.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    if (t === 'menu') body.innerHTML = `
+      <div class="toggle"><span>Ben: ${esc(me ? CONFIG.NAMES[me] : '—')}</span><button class="btn" id="mWho">Değiştir</button></div>
+      <div class="toggle"><span>Ses</span><button class="btn" id="mSnd">${soundOn?'🔊 Açık':'🔇 Kapalı'}</button></div>
+      <div class="toggle"><span>Bağlantı</span><span>${TEST?'🧪 Test modu (yerel)':'🟢 Supabase canlı'}</span></div>
+      ${st?`<div class="toggle"><span>Tur</span><span>${st.round} • Bot ${st.botWins||0} tur kaptı</span></div>`:''}
+      <div class="menu-actions"><button class="btn" id="mReset">🗑️ Oyunu sıfırla</button></div>`;
+    if (t === 'log') body.innerHTML = `<div class="loglist">${(st && st.log.length) ? st.log.map(logItem).join('') : '<p>Henüz tur oynanmadı.</p>'}</div>`;
+    if (t === 'rules') body.innerHTML = `<ol class="rules">
+      <li>Her tur biriniz <b>hakem 👑</b> olur ve siyah kartı açar. Hakemlik her tur değişir.</li>
+      <li>Diğer oyuncu elindeki ${CONFIG.HAND} beyaz karttan boşluğa en çok yakışanı (ya da en utanmazını) oynar.</li>
+      <li><b>${esc(CONFIG.BOT)}</b> desteden rastgele bir kart atar. Hakem iki kartı kimin attığını bilmeden görür.</li>
+      <li>Hakem senin kartını seçerse <b>+1 puan</b>. Botun kartını seçerse kimse puan alamaz 🤖</li>
+      <li>Oyun başına <b>${CONFIG.CUSTOM} kez</b> kendi kartını yazabilir, <b>${CONFIG.REDRAW} kez</b> elini yenileyebilirsin. Hakem her tur siyah kartı bir kez değiştirebilir.</li>
+      <li>İlk <b>${CONFIG.TARGET} puana</b> ulaşan kazanır.</li></ol>`;
+    const w = body.querySelector('#mWho'); if (w) w.onclick = () => { closeOv('drawer'); askWho(); };
+    const s = body.querySelector('#mSnd'); if (s) s.onclick = () => { soundOn = !soundOn; localStorage.setItem('uk_sound', soundOn?'1':'0'); show('menu'); };
+    const r = body.querySelector('#mReset'); if (r) r.onclick = async () => { if (confirm('Oyun sıfırlansın mı? Skorlar gider.')) { closeOv('drawer'); await act.reset(); render(true); } };
+  };
+  d.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.t));
+  d.querySelector('#dClose').onclick = () => closeOv('drawer');
+  d.onclick = e => { if (e.target === d) closeOv('drawer'); };
+  show(tab);
+}
+$('#menuBtn').onclick = () => openMenu('menu');
+
+/* ================== BİLDİRİM ================== */
+const baseTitle = document.title; let blink;
+function notifyTurn(){
+  if (navigator.vibrate) navigator.vibrate([80,60,80]);
+  if (!document.hidden) return;
+  clearInterval(blink); let on = false;
+  blink = setInterval(() => { document.title = (on = !on) ? '🔔 Sıra sende!' : baseTitle; }, 1000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ clearInterval(blink); document.title = baseTitle; } });
+
+/* ================== BAŞLAT ================== */
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => render(), 120); });
+onRemote = () => render();
+if (TEST){ const t = document.createElement('div'); t.id = 'testBadge'; t.textContent = 'TEST MODU • 2 sekme aç'; document.body.appendChild(t); }
+Store.init().then(() => render(true)).catch(e => { console.error(e); toast('Supabase bağlantısı kurulamadı'); });
+})();
+</script>
+</body>
+</html>
